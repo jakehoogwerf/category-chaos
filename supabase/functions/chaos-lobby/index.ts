@@ -19,7 +19,11 @@ Deno.serve(async(req)=>{
  if(!payload||typeof payload!=="object"||Array.isArray(payload))return reply({error:"Invalid payload"},400);
  if(action==="join"&&(!/^\d{6}$/.test(payload.pin)||typeof payload.nickname!=="string"||payload.nickname.length>24))return reply({error:"Invalid PIN or nickname"},400);
  if(action==="state"&&!/^[0-9a-f-]{36}$/i.test(payload.room_id))return reply({error:"Invalid room"},400);
- const result=await fetch(url+"/rest/v1/rpc/chaos_lobby",{method:"POST",headers:{apikey:key,Authorization:"Bearer "+key,"Content-Type":"application/json"},body:JSON.stringify({actor:user.id,action,payload})});
+ const bucket=["join","create","state","answer"].includes(action)?action:"control";
+const limit=await fetch(url+"/rest/v1/rpc/chaos_rate_limit",{method:"POST",headers:{apikey:key,Authorization:"Bearer "+key,"Content-Type":"application/json"},body:JSON.stringify({actor_id:user.id,bucket_name:bucket})});
+if(!limit.ok)return reply({error:"Service temporarily unavailable"},503);
+if(await limit.json()!==true)return reply({error:"Too many requests. Try again shortly."},429);
+const result=await fetch(url+"/rest/v1/rpc/chaos_lobby",{method:"POST",headers:{apikey:key,Authorization:"Bearer "+key,"Content-Type":"application/json"},body:JSON.stringify({actor:user.id,action,payload})});
  const data=await result.json();
  if(!result.ok){const allowed=["Room limit reached","Room unavailable","Game already started","Room full","Invalid nickname","Nickname taken","Could not allocate PIN"];return reply({error:allowed.includes(data.message)?data.message:"Unable to complete request"},400);}
  return reply(data);
