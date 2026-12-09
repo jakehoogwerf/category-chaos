@@ -1,0 +1,15 @@
+const url='https://riczgiakpyrljybnygwk.supabase.co';
+const key='sb_publishable_SZLGVIhBXqoPqtEcfPemrw_mwtfnIip';
+type Session={access_token:string;refresh_token:string;expires_at?:number;expires_in?:number};
+let pending:Promise<Session>|undefined;
+async function session():Promise<Session>{
+ if(pending)return pending;
+ pending=(async()=>{let old:Session|undefined;try{old=JSON.parse(localStorage.getItem('chaos-session')||'null')||undefined}catch{}
+ if(old?.expires_at && old.expires_at>Date.now()/1000+60)return old;
+ const response=await fetch(url+'/auth/v1/'+(old?.refresh_token?'token?grant_type=refresh_token':'signup'),{method:'POST',headers:{apikey:key,'Content-Type':'application/json'},body:JSON.stringify(old?.refresh_token?{refresh_token:old.refresh_token}:{data:{}})});
+ const data=await response.json();if(!response.ok||!data.access_token)throw Error(data.msg||data.message||'Unable to authenticate. Ask your host to check guest sign-in.');
+ data.expires_at=Math.floor(Date.now()/1000)+(data.expires_in||3600);localStorage.setItem('chaos-session',JSON.stringify(data));return data as Session;})();
+ try{return await pending}finally{pending=undefined}
+}
+export type Room={room_id:string;pin:string;phase:string;mode:string;duration:number;rounds:number;is_host:boolean;players:{id:string;nickname:string;avatar:string;team_id:string|null}[]};
+export async function lobby(action:string,payload:Record<string,unknown>):Promise<Room>{const s=await session();const r=await fetch(url+'/functions/v1/chaos-lobby',{method:'POST',headers:{apikey:key,Authorization:'Bearer '+s.access_token,'Content-Type':'application/json'},body:JSON.stringify({action,payload})});const d=await r.json();if(!r.ok)throw Error(d.error||d.message||'Connection failed');return d;}
