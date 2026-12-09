@@ -16,6 +16,10 @@ if(!["start","answer","review","judge","score","state"].includes(action)||!paylo
 if(action==="answer"&&(!uuid(payload.category_id)||typeof payload.answer!=="string"||payload.answer.length>120))return reply({error:"Invalid answer"},400);
 if(action==="judge"&&(!uuid(payload.answer_id)||!["accepted","rejected"].includes(payload.verdict)))return reply({error:"Invalid verdict"},400);
 if(action==="start"&&(!Array.isArray(payload.categories)||payload.categories.length<3||payload.categories.length>12||payload.categories.some((x:unknown)=>typeof x!=="string"||!x.trim()||x.length>100)))return reply({error:"Invalid categories"},400);
+const bucket=["join","create","state","answer"].includes(action)?action:"control";
+const limit=await fetch(url+"/rest/v1/rpc/chaos_rate_limit",{method:"POST",headers:{apikey:key,Authorization:"Bearer "+key,"Content-Type":"application/json"},body:JSON.stringify({actor_id:user.id,bucket_name:bucket})});
+if(!limit.ok)return reply({error:"Service temporarily unavailable"},503);
+if(await limit.json()!==true)return reply({error:"Too many requests. Try again shortly."},429);
 const result=await fetch(url+"/rest/v1/rpc/chaos_game",{method:"POST",headers:{apikey:key,Authorization:"Bearer "+key,"Content-Type":"application/json"},body:JSON.stringify({actor:user.id,action,payload})});
 const data=await result.json();
 if(!result.ok){const allowed=["Room unavailable","Cannot start","Game complete","Invalid categories","Round closed","Invalid answer","Invalid category","Cannot review","Cannot judge","Review incomplete"];return reply({error:allowed.includes(data.message)?data.message:"Unable to complete request"},400);}
