@@ -1,0 +1,24 @@
+const cors={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"authorization, apikey, content-type, x-client-info","Access-Control-Allow-Methods":"POST, OPTIONS"};
+const reply=(data:unknown,status=200)=>new Response(JSON.stringify(data),{status,headers:{...cors,"Content-Type":"application/json","Cache-Control":"no-store"}});
+const uuid=(v:unknown)=>typeof v==="string"&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
+Deno.serve(async(req)=>{
+if(req.method==="OPTIONS")return new Response(null,{headers:cors});
+if(req.method!=="POST")return reply({error:"Method not allowed"},405);
+try{
+const url=Deno.env.get("SUPABASE_URL")!,key=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,token=req.headers.get("Authorization");
+if(!token?.startsWith("Bearer "))return reply({error:"Authentication required"},401);
+const auth=await fetch(url+"/auth/v1/user",{headers:{apikey:key,Authorization:token}});
+if(!auth.ok)return reply({error:"Invalid session"},401);
+const user=await auth.json();if(!uuid(user.id))return reply({error:"Invalid session"},401);
+const raw=await req.text();if(raw.length>8192)return reply({error:"Request too large"},413);
+const {action,payload}=JSON.parse(raw);
+if(!["start","answer","review","judge","score","state"].includes(action)||!payload||!uuid(payload.room_id))return reply({error:"Invalid request"},400);
+if(action==="answer"&&(!uuid(payload.category_id)||typeof payload.answer!=="string"||payload.answer.length>120))return reply({error:"Invalid answer"},400);
+if(action==="judge"&&(!uuid(payload.answer_id)||!["accepted","rejected"].includes(payload.verdict)))return reply({error:"Invalid verdict"},400);
+if(action==="start"&&(!Array.isArray(payload.categories)||payload.categories.length<3||payload.categories.length>12||payload.categories.some((x:unknown)=>typeof x!=="string"||!x.trim()||x.length>100)))return reply({error:"Invalid categories"},400);
+const result=await fetch(url+"/rest/v1/rpc/chaos_game",{method:"POST",headers:{apikey:key,Authorization:"Bearer "+key,"Content-Type":"application/json"},body:JSON.stringify({actor:user.id,action,payload})});
+const data=await result.json();
+if(!result.ok){const allowed=["Room unavailable","Cannot start","Game complete","Invalid categories","Round closed","Invalid answer","Invalid category","Cannot review","Cannot judge","Review incomplete"];return reply({error:allowed.includes(data.message)?data.message:"Unable to complete request"},400);}
+return reply(data);
+}catch{return reply({error:"Unable to complete request"},400);}
+});
