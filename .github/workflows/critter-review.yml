@@ -21,6 +21,7 @@ jobs:
           npx vite preview --host 127.0.0.1 --port 4173 > /tmp/chaos-preview.log 2>&1 &
           for i in {1..30}; do curl -fsS http://127.0.0.1:4173/ >/dev/null && break; sleep 1; done
           node scripts/bake-portraits.mjs
+          node --experimental-strip-types scripts/review-categories.mjs
           node scripts/review-menu.mjs
           node scripts/review-arena.mjs
           node scripts/review-answer-saving.mjs
