@@ -2,8 +2,8 @@ import {useState} from 'react';
 import {categoryPacks,allCategories,randomCategories} from './categoryPacks';
 import {teacher} from './teacher';
 import './category-library.css';
-type Props={value:string;onChange:(value:string)=>void;previous:string[];disabled?:boolean};
-export default function CategoryLibrary({value,onChange,previous,disabled=false}:Props){
+type Props={value:string;onChange:(value:string)=>void;previous:string[];disabled?:boolean;customAllowed?:boolean};
+export default function CategoryLibrary({value,onChange,previous,disabled=false,customAllowed=false}:Props){
  const [theme,setTheme]=useState('All'),[query,setQuery]=useState(''),[packId,setPackId]=useState('classic'),[count,setCount]=useState(5),[expanded,setExpanded]=useState(false);
  const packs=categoryPacks.filter(p=>(theme==='All'||p.theme===theme)&&[p.name,p.description,...p.categories].join(' ').toLowerCase().includes(query.trim().toLowerCase()));
  const chosen=categoryPacks.find(p=>p.id===packId)||categoryPacks[0];
@@ -23,8 +23,8 @@ export default function CategoryLibrary({value,onChange,previous,disabled=false}
    <details><summary>Browse individual prompts in {packId==='mixed'?'Mixed bag':chosen.name}</summary><div className="category-prompt-list">{pool.map(label=><button type="button" disabled={disabled||actual.length>=12||actual.some(x=>x.toLowerCase()===label.toLowerCase())} className="arena-secondary" key={label} onClick={()=>add(label)}>+ {label}</button>)}</div></details>
   </div>}
   <div className="category-shuffle"><label>Categories per shuffle<select aria-label="Categories per shuffle" value={Math.min(count,max)} onChange={e=>setCount(+e.target.value)}>{Array.from({length:max-2},(_,i)=>i+3).map(n=><option key={n}>{n}</option>)}</select></label><button type="button" disabled={disabled} className="arena-secondary" onClick={shuffle}>↻ Shuffle categories</button><small>Prefers prompts not used in earlier rounds.</small></div>
-  {teacher().packs.length>0&&<label>Saved category pack<select defaultValue="" onChange={e=>{const p=teacher().packs.find(p=>p.id===e.target.value);if(p)onChange(p.categories.join('\n'))}}><option value="">Choose a saved pack</option>{teacher().packs.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></label>}
-  <label>Categories for this round (one per line, 3–12)<textarea rows={Math.max(5,Math.min(actual.length,12))} value={value} disabled={disabled} onChange={e=>onChange(e.target.value)}/></label>
+  {customAllowed&&teacher().packs.length>0&&<label>Saved category pack<select defaultValue="" onChange={e=>{const p=teacher().packs.find(p=>p.id===e.target.value);if(p)onChange(p.categories.join('\n'))}}><option value="">Choose a saved pack</option>{teacher().packs.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></label>}
+  {customAllowed?<label>Categories for this round (one per line, 3–12)<textarea rows={Math.max(5,Math.min(actual.length,12))} value={value} disabled={disabled} onChange={e=>onChange(e.target.value)}/></label>:<div><strong>Selected categories</strong><ol>{actual.map(c=><li key={c}>{c}</li>)}</ol><p>Custom categories are available through password-protected Teacher Tools.</p></div>}
   <p className="category-note">Funny and imaginative answers are checked by the host when the game cannot verify them automatically. Choose a real answer or a made-up idea that fits the prompt and letter.</p>
  </div>
 }
