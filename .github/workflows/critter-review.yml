@@ -7,7 +7,7 @@ permissions:
 jobs:
   review:
     runs-on: ubuntu-24.04
-    timeout-minutes: 12
+    timeout-minutes: 18
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -22,6 +22,8 @@ jobs:
           for i in {1..30}; do curl -fsS http://127.0.0.1:4173/ >/dev/null && break; sleep 1; done
           node scripts/bake-portraits.mjs
           node scripts/review-menu.mjs
+          node scripts/review-arena.mjs
+          node scripts/review-answer-saving.mjs
           node scripts/review-critters.mjs
       - uses: actions/upload-artifact@v4
         if: always()
