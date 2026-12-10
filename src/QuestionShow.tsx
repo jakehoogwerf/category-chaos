@@ -12,7 +12,7 @@ export function ShowReview({state,room,busy,act}:{state:GameState;room:Room;busy
  const accepted=state.answers.filter(a=>a.verdict==='accepted');
  const validBonus=accepted.some(a=>a.id===bonus)?bonus:'';
  const validFeatures=features.filter(id=>accepted.some(a=>a.id===id));
- function person(a:Answer){return room.players.find(p=>p.id===a.player_id)?.nickname||(a.team_id?'Team '+Array.from(new Set(room.players.map(p=>p.team_id).filter(Boolean))).sort().indexOf(a.team_id):'Player')}
+ function person(a:Answer){return a.owner_name||room.players.find(p=>p.id===a.player_id)?.nickname||(a.team_id?'Team':'Player')}
  return <section className="arena-review show-review"><div className="arena-heading-row"><div><div className="arena-kicker">PRIVATE HOST REVIEW · QUESTION {state.round?.number}</div><h2>{state.categories[0]?.label}</h2></div><strong>{pending} LEFT</strong></div>
  <div className="review-summary"><b className="review-letter">{state.round?.letter}</b><span>{state.answers.filter(a=>a.answer.trim()).length} responses received</span><span>{groups.size} different answer groups</span></div>
  <p>Check the meaning of each response. Matching answers can be approved together. Choose up to three highlights and optionally one individual or team for a creativity bonus.</p>
