@@ -1,0 +1,47 @@
+name: Bake portable character portraits
+on:
+  push:
+    branches: [portable-portraits]
+    paths:
+      - '.github/workflows/bake-portable-portraits.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  bake:
+    if: github.ref == 'refs/heads/portable-portraits'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - run: npx tsc --noEmit && npx vite build
+      - run: npm install --no-save --package-lock=false playwright@1.55.1
+      - run: npx playwright install --with-deps chromium
+      - name: Generate portraits from game models
+        run: |
+          npx vite preview --host 127.0.0.1 --port 4173 > /tmp/chaos-preview.log 2>&1 &
+          for i in {1..30}; do curl -fsS http://127.0.0.1:4173/ >/dev/null && break; sleep 1; done
+          node scripts/bake-portraits.mjs
+          mkdir -p public/portraits
+          cp dist/portraits/*.webp dist/portraits/manifest.json public/portraits/
+      - name: Check normal build includes every portrait
+        run: |
+          npm run build
+          node scripts/verify-portraits.mjs
+      - name: Save generated static files to development branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/portraits
+          if ! git diff --cached --quiet; then
+            git commit -m "Include all eleven baked 3D character portraits in portable builds"
+            git push origin HEAD:portable-portraits
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: netlify-ready
+          path: dist
