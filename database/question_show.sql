@@ -158,6 +158,9 @@ begin
  select * into r from chaos_private.rooms where id=r.id;
  select * into rd from chaos_private.rounds where id=rd.id;
  result:=result||jsonb_build_object('show_mode',true,'show_total',jsonb_array_length(rd.show_cards),'reveal_position',rd.reveal_position);
+ if host and action<>'display' and r.phase='review' then
+  result:=result||jsonb_build_object('answers',coalesce((select jsonb_agg(x.value||jsonb_build_object('group_key',chaos_private.normalise(a.answer),'eligible',a.answer<>'' and upper(left(a.answer,1))=rd.letter and chaos_private.clean_text(a.answer))) from jsonb_array_elements(result->'answers') x join chaos_private.answers a on a.id=(x.value->>'id')::uuid),'[]'::jsonb));
+ end if;
  if r.phase='reveal' then
   result:=result||jsonb_build_object('answers','[]'::jsonb,'show_card',rd.show_cards->(rd.reveal_position-1));
  end if;
