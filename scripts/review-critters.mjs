@@ -15,6 +15,7 @@ try{
   await card.getByRole('button',{name:'PREVIEW 3D'}).click();
   const stage=page.locator('.critter-preview .companion-stage'),canvas=stage.locator('canvas[data-ready=true]');
   await canvas.waitFor({timeout:20000});
+  await page.getByRole('button',{name:'Inspect model'}).click();await page.waitForTimeout(150);
   const slug=name.toLowerCase().replaceAll(' ','-');
   const stats=await canvas.evaluate(c=>({triangles:Number(c.dataset.triangles),calls:Number(c.dataset.calls),width:c.width,height:c.height}));
   assert(stats.triangles>0&&stats.calls>0,name+' did not render');
@@ -25,6 +26,7 @@ try{
    await slider.fill(String(angle));await page.waitForTimeout(180);
    await stage.screenshot({path:out+'/'+slug+'-'+label+'.png'});
   }
+  await page.getByRole('button',{name:'Resume dance'}).click();await page.waitForTimeout(200);await stage.screenshot({path:out+'/'+slug+'-dance.png'});
   await page.getByRole('button',{name:'Close preview'}).click();
   assert.equal(await page.locator('.critter-preview canvas').count(),0);
  }
