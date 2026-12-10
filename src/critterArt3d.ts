@@ -74,7 +74,13 @@ export function premiumCreature(id:string):ArtRig|null{
   }
   const tail=joint(1,'tail',[0,-.43,-.3]);tube(tail,skin,[[0,0,0],[.16,-.24,-.35],[.4,-.22,-.74],[.56,.04,-1.03],[.4,.36,-1.22]],[.22,.19,.13,.075,.008],36);
   for(let i=0;i<5;i++){const y=.62-i*.22;const spike=mesh(new T.ConeGeometry(.12,.28,12),trim,body,[0,y,-.43]);spike.rotation.x=-.9;}
-  for(let i=0;i<4;i++)mesh(new T.OctahedronGeometry(.085),light,body,[(i%2?1:-1)*(.16+Math.floor(i/2)*.09),-.18-Math.floor(i/2)*.24,.58]);sparks(20);
+  for(let i=0;i<4;i++)mesh(new T.OctahedronGeometry(.085),light,body,[(i%2?1:-1)*(.16+Math.floor(i/2)*.09),-.18-Math.floor(i/2)*.24,.58]);
+  // Crown jewel and gilded collar mark the mythic tier without covering the face.
+  const jewel=mesh(new T.OctahedronGeometry(.115),light,body,[0,.97,.39]);jewel.scale.y=1.35;
+  tube(body,gold,[[-.37,.12,.36],[-.23,-.05,.52],[0,-.13,.58],[.23,-.05,.52],[.37,.12,.36]],[.035,.044,.055,.044,.035],20);
+  mesh(new T.OctahedronGeometry(.10),light,body,[0,-.17,.64]);
+  for(const side of [-1,1]){const wing=parts.find(p=>p.kind==='arm'&&p.side===side)?.node;if(wing)for(let i=0;i<3;i++){const gem=mesh(new T.OctahedronGeometry(.055+i*.008),light,wing,[side*(.39+i*.23),.13+i*.12,.09]);gem.scale.y=1.7;gem.rotation.z=-side*.65;}}
+  sparks(20);
  }else if(id==='mush'){
   const stem=m(0xf6e6cb,.72),cap=m(0xd95b68,.42),gills=m(0xa75e54,.76);
   profile(body,stem,[[0,-.76],[.34,-.74],[.51,-.52],[.47,-.22],[.32,.15],[.4,.51],[0,.65]],[1,1,.86]);
@@ -110,8 +116,9 @@ export function premiumCreature(id:string):ArtRig|null{
  }else if(id==='shark'){
   // Horizontal fusiform body: pointed tail stock and blunt muzzle.
   const hull=profile(body,skin,[[0,-1.03],[.16,-.89],[.35,-.58],[.55,-.18],[.61,.19],[.47,.57],[.23,.79],[0,.84]],[1,1,.87]);hull.rotation.x=Math.PI/2;
-  ell(body,white,[0,-.27,.03],[.47,.31,.68]);ell(body,skin,[0,.13,.58],[.49,.36,.38]);
-  face(.27,.73,.25,.78);smile(-.08,.88);
+  ell(body,white,[0,-.27,.03],[.47,.31,.68]);ell(body,skin,[0,.04,.57],[.48,.28,.34]);
+  ell(body,white,[0,-.15,.71],[.4,.16,.22]);face(.38,.80,.27,.78);smile(-.12,.91);
+  for(const side of [-1,1]){const tooth=mesh(new T.ConeGeometry(.035,.085,10),white,body,[side*.12,-.12,.928]);tooth.rotation.z=Math.PI;}
   for(const side of [-1,1]){
    for(let i=0;i<3;i++)tube(body,deep,[[side*(.53-i*.04),.1-i*.12,.05],[side*(.56-i*.04),.02-i*.12,.11]],[.017,.013],8);
    const fin=joint(side,'arm',[side*.42,-.12,-.03]);plate(fin,skin,[[0,0,0],[side*.68,-.3,0],[side*.46,-.43,0],[side*.07,-.18,0]],.09);
@@ -122,10 +129,12 @@ export function premiumCreature(id:string):ArtRig|null{
  }else if(id==='golem'){
   const lava=m(0xff6a23,.55,0,1.4),rock=m(0x473c47,.88),ash=m(0x71616a,.9);
   const stone=new T.DodecahedronGeometry(1,0);
-  ell(body,lava,[0,-.03,0],[.69,.72,.56]);mesh(stone,rock,body,[0,.04,0]).scale.set(.8,.82,.64);
-  ell(body,lava,[0,.12,.64],[.19,.29,.065]);mesh(new T.OctahedronGeometry(.18),lava,body,[0,-.2,.67]);
+  mesh(stone,rock,body,[0,-.12,0]).scale.set(.78,.65,.62);
+  mesh(stone,ash,body,[0,.48,.12]).scale.set(.58,.44,.51);
+  const core=mesh(new T.OctahedronGeometry(.17),lava,body,[0,-.30,.56]);core.scale.y=1.25;
+  const crack=m(0xff7b32,.62,0,.65);for(const side of [-1,1]){tube(body,crack,[[side*.09,-.29,.62],[side*.23,-.18,.61],[side*.32,-.23,.56],[side*.46,-.12,.47]],[.018,.025,.014,.004],12);tube(body,crack,[[side*.09,-.38,.61],[side*.23,-.47,.54],[side*.38,-.44,.43]],[.02,.018,.004],10);}
   for(let i=0;i<7;i++){const a=i*2*Math.PI/7;const slab=mesh(stone,i%2?ash:rock,body,[Math.cos(a)*.57,Math.sin(a)*.58,.25]);slab.scale.set(.27,.26,.3);slab.rotation.z=a;}
-  face(.39,.56,.27,.78);smile(-.39,.59);
+  face(.47,.63,.26,.78);smile(.15,.65);
   for(const side of [-1,1]){const arm=joint(side,'arm',[side*.64,.04,0]);mesh(stone,rock,arm,[side*.18,-.12,0]).scale.set(.34,.38,.31);mesh(stone,ash,arm,[side*.34,-.43,.09]).scale.set(.32,.31,.32);ell(arm,lava,[side*.34,-.43,.33],[.15,.075,.025]);}
   feet();sparks(18);
  }else if(id==='lion'){
