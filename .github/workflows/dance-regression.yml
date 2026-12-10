@@ -2,8 +2,8 @@ name: Dance regression
 on:
   pull_request:
   push:
-    branches: [reliable-dance]
-    paths: ['.github/workflows/dance-regression.yml']
+    branches: [dance-visible-fix]
+    paths: ['.github/workflows/dance-regression.yml', 'src/menu-dance.css', 'scripts/review-dance.mjs']
 permissions:
   contents: read
 jobs:
