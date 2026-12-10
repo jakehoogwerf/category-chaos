@@ -1,0 +1,51 @@
+name: Bake Chaos 3.0 portable assets
+on:
+  push:
+    branches: [chaos-3-0]
+    paths:
+      - '.github/workflows/bake-chaos-3-0.yml'
+  workflow_dispatch:
+concurrency:
+  group: chaos-3-0-portraits
+  cancel-in-progress: true
+permissions:
+  contents: write
+jobs:
+  bake:
+    if: github.ref == 'refs/heads/chaos-3-0'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - name: Compile before generating new assets
+        run: npx tsc --noEmit && npx vite build
+      - run: npm install --no-save --package-lock=false playwright@1.55.1
+      - run: npx playwright install --with-deps chromium
+      - name: Render new portraits
+        run: |
+          npx vite preview --host 127.0.0.1 --port 4173 > /tmp/chaos-preview.log 2>&1 &
+          for i in {1..30}; do curl -fsS http://127.0.0.1:4173/ >/dev/null && break; sleep 1; done
+          node scripts/bake-portraits.mjs
+          mkdir -p public/portraits
+          cp dist/portraits/*.webp dist/portraits/manifest.json public/portraits/
+      - name: Verify portable build
+        run: npm run build
+      - name: Commit generated portraits
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/portraits
+          if ! git diff --cached --quiet; then
+            git commit -m "Bake all 14 Chaos 3.0 character portraits"
+            git fetch origin chaos-3-0
+            git rebase origin/chaos-3-0
+            git push origin HEAD:chaos-3-0
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: chaos-3-0-portable-build
+          path: dist
