@@ -53,3 +53,7 @@ jobs:
         run: |
           psql -v ON_ERROR_STOP=1 -f database/chaos_3_0.sql
           psql -v ON_ERROR_STOP=1 -f database/tests/chaos_3_0_test.sql
+      - name: Verify expanded approved bank
+        run: |
+          psql -v ON_ERROR_STOP=1 -f database/question_bank_expansion.sql
+          psql -v ON_ERROR_STOP=1 -c "do \$\$ begin assert (select count(*) from chaos_private.approved_categories)=441; assert not has_table_privilege('authenticated','chaos_private.approved_categories','insert'); end \$\$;"
