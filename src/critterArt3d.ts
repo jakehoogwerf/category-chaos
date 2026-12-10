@@ -18,10 +18,10 @@ function sweep(points:XYZ[],radii:number[],segments=28,radial=10){
  g.computeVertexNormals();g.computeBoundingSphere();return g;
 }
 export function premiumCreature(id:string):ArtRig|null{
- if(!['blob','robot','phoenix','dragon','void'].includes(id))return null;
+ if(!['blob','robot','phoenix','dragon','void','mush','bat','kraken','shark','golem','lion'].includes(id))return null;
  const root=new T.Group(),body=new T.Group(),parts:ArtPart[]=[],eyes:T.Group[]=[],particles:T.Mesh[]=[];
  root.add(body);
- const palette:Record<string,[number,number,number]>={blob:[0x83db45,0xd9ff9f,0x25834b],robot:[0x247aab,0xa5e7ed,0x28374f],phoenix:[0xda3b24,0xffdb6c,0x8a222d],dragon:[0x30234f,0x9c75d9,0x17172f],void:[0x191435,0x9269ff,0x4df6e8]};
+ const palette:Record<string,[number,number,number]>={blob:[0x83db45,0xd9ff9f,0x25834b],robot:[0x247aab,0xa5e7ed,0x28374f],phoenix:[0xda3b24,0xffdb6c,0x8a222d],dragon:[0x30234f,0x9c75d9,0x17172f],void:[0x191435,0x9269ff,0x4df6e8],mush:[0xc95a68,0xf6e6cb,0x873942],bat:[0x7760b9,0xb7a2ed,0x44326e],kraken:[0x9a50c4,0xf5b0dc,0x4c285f],shark:[0x538eb6,0xc9e5e6,0x244b70],golem:[0x504652,0xffa450,0x29242c],lion:[0xd78c30,0xffdb76,0x7d471d]};
  const [primary,accent,shadow]=palette[id];
  const m=(color:number,roughness=.48,metalness=0,glow=0)=>new T.MeshStandardMaterial({color,roughness,metalness,emissive:color,emissiveIntensity:glow});
  const skin=m(primary),trim=m(accent,.37,.12),deep=m(shadow,.56),white=m(0xfff6df,.27),black=m(0x151225,.3),gold=m(0xe8a52a,.31,.55),light=m(id==='phoenix'?0xffcc57:0x73eaff,.3,.1,.8);
@@ -75,6 +75,68 @@ export function premiumCreature(id:string):ArtRig|null{
   const tail=joint(1,'tail',[0,-.43,-.3]);tube(tail,skin,[[0,0,0],[.16,-.24,-.35],[.4,-.22,-.74],[.56,.04,-1.03],[.4,.36,-1.22]],[.22,.19,.13,.075,.008],36);
   for(let i=0;i<5;i++){const y=.62-i*.22;const spike=mesh(new T.ConeGeometry(.12,.28,12),trim,body,[0,y,-.43]);spike.rotation.x=-.9;}
   for(let i=0;i<4;i++)mesh(new T.OctahedronGeometry(.085),light,body,[(i%2?1:-1)*(.16+Math.floor(i/2)*.09),-.18-Math.floor(i/2)*.24,.58]);sparks(20);
+ }else if(id==='mush'){
+  const stem=m(0xf6e6cb,.72),cap=m(0xd95b68,.42),gills=m(0xa75e54,.76);
+  profile(body,stem,[[0,-.76],[.34,-.74],[.51,-.52],[.47,-.22],[.32,.15],[.4,.51],[0,.65]],[1,1,.86]);
+  const hat=profile(body,cap,[[0,-.04],[.52,-.04],[.93,.02],[1.03,.16],[.96,.32],[.76,.55],[.44,.72],[0,.76]],[1,1,.82]);hat.position.y=.55;
+  const under=profile(body,gills,[[0,-.03],[.5,-.055],[.95,.02],[.99,.055]],[1,1,.82]);under.position.y=.55;
+  for(let i=0;i<13;i++){const a=i*2.399;const r=.26+(i%4)*.17;const spot=ell(body,stem,[r*Math.cos(a),.67+.62*Math.sqrt(1-r*r),r*Math.sin(a)*.82],[.1+.025*(i%3),.034,.085],true);spot.rotation.z=-.45*Math.cos(a);}
+  face(.05,.4,.23,.85);smile(-.33,.48);
+  for(const side of [-1,1]){const arm=joint(side,'arm',[side*.42,-.22,0]);tube(arm,stem,[[0,0,0],[side*.2,-.12,0],[side*.3,-.28,.16]],[.13,.13,.07]);}
+  feet();
+ }else if(id==='bat'){
+  ell(body,skin,[0,-.19,0],[.48,.62,.42]);ell(body,trim,[0,-.24,.33],[.29,.37,.16]);ell(body,skin,[0,.45,.03],[.56,.47,.44]);face(.45,.42,.25,.84);smile(.12,.47);
+  for(const side of [-1,1]){
+   const ear=plate(body,skin,[[side*.19,.68,0],[side*.35,1.32,0],[side*.65,1.22,0],[side*.53,.63,0]],.12);ear.position.z=-.02;
+   const inner=plate(body,trim,[[side*.28,.77,0],[side*.37,1.15,0],[side*.53,1.08,0],[side*.45,.76,0]],.025);inner.position.z=.13;
+   const wing=joint(side,'arm',[side*.37,-.03,-.09]);
+   const pts:XYZ[]=[[0,0,0],[side*.48,.59,0],[side*1.2,.37,0],[side*.93,.08,0],[side*1.03,-.28,0],[side*.67,-.16,0],[side*.53,-.52,0],[side*.28,-.21,0]];
+   plate(wing,deep,pts,.035);
+   for(const p of [pts[2],pts[4],pts[6]])tube(wing,skin,[[0,0,.06],[p[0]*.6,p[1]*.4+.06,.065],[p[0],p[1],.04]],[.075,.04,.007],16);
+   mesh(new T.ConeGeometry(.048,.14,12),white,body,[side*.13,.04,.51]).rotation.x=Math.PI;
+  }
+  feet();
+ }else if(id==='kraken'){
+  const mantle=profile(body,new T.MeshPhysicalMaterial({color:primary,roughness:.4,clearcoat:.38}),[[0,-.56],[.36,-.54],[.58,-.35],[.65,.03],[.61,.43],[.42,.75],[.18,.87],[0,.89]],[1,1,.86]);
+  mantle.rotation.z=.04;face(.2,.51,.25,.96);smile(-.2,.56);
+  const sucker=m(0xffbfc9,.65),ring=m(0xe98aa9,.58);
+  for(let i=0;i<8;i++){const a=i*Math.PI/4;
+   const g=joint(i%2?1:-1,'tentacle',[Math.cos(a)*.36,-.43,Math.sin(a)*.28]);g.rotation.y=-a;
+   tube(g,skin,[[0,0,0],[.3,-.16,0],[.65,-.4,.02],[.95,-.38,.06],[1.1,-.15,.09]],[.19,.17,.13,.08,.004],32);
+   for(let j=0;j<5;j++){const x=.21+j*.145,y=-.13-.22*Math.sin(j*.42);const cup=mesh(new T.TorusGeometry(.072-j*.008,.022,6,12),ring,g,[x,y-.105,.08]);cup.rotation.x=Math.PI*.4;ell(g,sucker,[x,y-.105,.082],[.05-j*.005,.05-j*.005,.017],true);}
+  }
+  const hat=mesh(new T.CylinderGeometry(.36,.48,.19,24),deep,body,[0,.84,0]);hat.rotation.z=-.14;
+  const brim=ell(body,deep,[0,.76,0],[.55,.075,.41]);brim.rotation.z=-.14;ell(body,gold,[.04,.89,.31],[.13,.11,.035]);
+ }else if(id==='shark'){
+  // Horizontal fusiform body: pointed tail stock and blunt muzzle.
+  const hull=profile(body,skin,[[0,-1.03],[.16,-.89],[.35,-.58],[.55,-.18],[.61,.19],[.47,.57],[.23,.79],[0,.84]],[1,1,.87]);hull.rotation.x=Math.PI/2;
+  ell(body,white,[0,-.27,.03],[.47,.31,.68]);ell(body,skin,[0,.13,.58],[.49,.36,.38]);
+  face(.27,.73,.25,.78);smile(-.08,.88);
+  for(const side of [-1,1]){
+   for(let i=0;i<3;i++)tube(body,deep,[[side*(.53-i*.04),.1-i*.12,.05],[side*(.56-i*.04),.02-i*.12,.11]],[.017,.013],8);
+   const fin=joint(side,'arm',[side*.42,-.12,-.03]);plate(fin,skin,[[0,0,0],[side*.68,-.3,0],[side*.46,-.43,0],[side*.07,-.18,0]],.09);
+  }
+  const dorsal=plate(body,skin,[[0,0,0],[.11,.62,0],[.4,.06,0]],.11);dorsal.rotation.y=Math.PI/2;dorsal.position.set(0,.42,-.29);
+  const tail=joint(1,'tail',[0,0,-.83]);const fluke=plate(tail,deep,[[0,0,0],[-.13,.53,0],[.1,.3,0],[.2,0,0],[.1,-.33,0],[-.14,-.45,0]],.07);fluke.rotation.y=Math.PI/2;
+  feet();
+ }else if(id==='golem'){
+  const lava=m(0xff6a23,.55,0,1.4),rock=m(0x473c47,.88),ash=m(0x71616a,.9);
+  const stone=new T.DodecahedronGeometry(1,0);
+  ell(body,lava,[0,-.03,0],[.69,.72,.56]);mesh(stone,rock,body,[0,.04,0]).scale.set(.8,.82,.64);
+  ell(body,lava,[0,.12,.64],[.19,.29,.065]);mesh(new T.OctahedronGeometry(.18),lava,body,[0,-.2,.67]);
+  for(let i=0;i<7;i++){const a=i*2*Math.PI/7;const slab=mesh(stone,i%2?ash:rock,body,[Math.cos(a)*.57,Math.sin(a)*.58,.25]);slab.scale.set(.27,.26,.3);slab.rotation.z=a;}
+  face(.39,.56,.27,.78);smile(-.39,.59);
+  for(const side of [-1,1]){const arm=joint(side,'arm',[side*.64,.04,0]);mesh(stone,rock,arm,[side*.18,-.12,0]).scale.set(.34,.38,.31);mesh(stone,ash,arm,[side*.34,-.43,.09]).scale.set(.32,.31,.32);ell(arm,lava,[side*.34,-.43,.33],[.15,.075,.025]);}
+  feet();sparks(18);
+ }else if(id==='lion'){
+  const fur=m(0xd78c30,.67),mane=m(0xb35c24,.66),bright=m(0xffd56b,.47);
+  ell(body,fur,[0,-.28,0],[.49,.65,.43]);ell(body,bright,[0,-.24,.33],[.3,.4,.15]);
+  for(let i=0;i<14;i++){const a=i*2*Math.PI/14;const lock=profile(body,i%3?mane:gold,[[0,0],[.17,.04],[.24,.24],[.19,.47],[.08,.7],[0,.82]],[1,1,.65]);lock.position.set(Math.sin(a)*.28,.49+Math.cos(a)*.28,-.1);lock.rotation.z=-a;}
+  ell(body,fur,[0,.45,.15],[.53,.52,.43]);ell(body,bright,[0,.22,.5],[.35,.22,.2]);face(.55,.54,.24,.81);ell(body,black,[0,.28,.69],[.13,.085,.06]);smile(.09,.65);
+  for(const side of [-1,1]){ell(body,fur,[side*.43,.83,0],[.19,.21,.13]);ell(body,trim,[side*.43,.84,.105],[.12,.14,.04]);const arm=joint(side,'arm',[side*.4,-.09,0]);tube(arm,fur,[[0,0,0],[side*.14,-.2,.09],[side*.23,-.38,.18]],[.15,.16,.13]);ell(arm,bright,[side*.23,-.38,.22],[.19,.15,.15]);}
+  const tail=joint(1,'tail',[0,-.48,-.33]);tube(tail,fur,[[0,0,0],[.21,-.14,-.35],[.48,.03,-.64],[.54,.38,-.74]],[.09,.065,.05,.035]);ell(tail,mane,[.54,.43,-.74],[.14,.23,.13]);
+  feet();const crown=mesh(new T.TorusGeometry(.29,.043,10,32),gold,body,[0,1.12,.02]);crown.rotation.x=Math.PI/2;for(let i=0;i<5;i++){const a=i*2*Math.PI/5;mesh(new T.ConeGeometry(.07,.24,8),gold,body,[Math.cos(a)*.27,1.23,Math.sin(a)*.27]);}
+  sparks(18);
  }else{
   const orb=m(primary,.24,.28,.15);ell(body,orb,[0,0,0],[.81,.84,.72]);face(.08,.65,0,1.66,true);
   for(let i=0;i<9;i++){const a=i*2*Math.PI/9;const crystal=mesh(new T.OctahedronGeometry(.16),i%2?trim:light,body,[Math.sin(a)*.78,Math.cos(a)*.79,0]);crystal.scale.y=1.7;crystal.rotation.z=-a;}
