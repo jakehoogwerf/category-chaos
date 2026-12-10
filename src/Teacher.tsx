@@ -1,6 +1,6 @@
 import {useEffect,useState} from 'react';
 import {teacher,saveTeacher} from './teacher';
-export default function Teacher(){const [d,setD]=useState(teacher),[open,setOpen]=useState(false),[name,setName]=useState(''),[labels,setLabels]=useState(''),[title,setTitle]=useState(''),[notice,setNotice]=useState('');
+export default function Teacher({expanded=false}:{expanded?:boolean}={}){const [d,setD]=useState(teacher),[open,setOpen]=useState(expanded),[name,setName]=useState(''),[labels,setLabels]=useState(''),[title,setTitle]=useState(''),[notice,setNotice]=useState('');
 useEffect(()=>{const update=()=>setD(teacher());window.addEventListener('chaos-teacher',update);return()=>window.removeEventListener('chaos-teacher',update)},[]);
 function pack(){const categories=labels.split('\n').map(x=>x.trim()).filter(Boolean);if(!name.trim()||categories.length<3||categories.length>12||categories.some(x=>x.length>100)){setNotice('Enter a name and 3–12 categories, each up to 100 characters.');return}const next=teacher();next.packs.push({id:crypto.randomUUID(),name:name.trim(),categories});saveTeacher(next);setName('');setLabels('');setNotice('Pack saved.')}
 function tournament(){if(!title.trim())return;const next=teacher(),id=crypto.randomUUID();next.tournaments.push({id,name:title.trim(),games:[],scores:{}});next.active=id;saveTeacher(next);setTitle('')}
