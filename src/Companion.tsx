@@ -27,14 +27,19 @@ function creature(id:string){
  if(bat){const ear=mesh(new T.ConeGeometry(.27,.65,24),skin,body,side*.53,.91,0);ear.rotation.z=-side*.25}
  if(bird){const crest=mesh(new T.ConeGeometry(.15,.6,20),gold,body,side*.17,.98,-.05);crest.rotation.z=-side*.3}
  }
+ for(const side of [-1,1]){const brow=ball(body,dark,side*.32,mush?.58:.61,robot?.59:.59,.19,.045,.055);brow.rotation.z=side*.18;if(!robot&&!cosmic)ball(body,mat(0xff9a9a),side*.49,-.025,.54,.105,.06,.035)}
  if(bird)mesh(new T.ConeGeometry(.18,.32,24),gold,body,0,.02,.75).rotation.x=Math.PI/2;
- else ball(body,dark,0,-.13,.65,.17,.075,.055);
+ else {ball(body,dark,0,-.13,.65,.17,.075,.055);ball(body,mat(0xf58a9d),0,-.16,.696,.085,.027,.018);}
+ if(robot){for(let i=0;i<3;i++)ball(body,mat([0xffb84c,0x7affab,0xff77b9][i],.1,.35),-.25+i*.25,-.35,.49,.075);}
+ if(bird){for(const side of [-1,1]){for(let j=0;j<3;j++){const plume=ball(body,j%2?gold:skin,side*(.2+j*.12),-.55-j*.12,-.5,.14,.48,.12);plume.rotation.x=.7;plume.rotation.z=side*.3}}const gem=mesh(new T.OctahedronGeometry(.17),mat(0xffe88a,.45,.5),body,0,-.34,.66);gem.rotation.z=.2;}
+ if(cosmic){for(let i=0;i<5;i++){const a=i*2*Math.PI/5;const gem=mesh(new T.OctahedronGeometry(.13),mat(0x7ffaff,.25,.6),body,Math.sin(a)*.48,Math.cos(a)*.49,.58);gem.rotation.z=a;}}
  if(oct){for(let i=0;i<8;i++){const a=i*Math.PI/4,g=limb(i%2?1:-1,'tentacle',Math.cos(a)*.52,-.48,Math.sin(a)*.38);g.rotation.y=-a;for(let j=0;j<4;j++){ball(g,skin,.16+j*.17,-.10-j*.07,0,.19-j*.025);ball(g,cream,.16+j*.17,-.19-j*.07,.12,.075-j*.008)}}}
  if(cosmic){const ring=mesh(new T.TorusGeometry(1.15,.045,12,64),gold,root,0,.15,0);ring.rotation.x=1.1;parts.push({node:ring as unknown as T.Group,side:1,kind:'orbit'});for(let i=0;i<3;i++){const g=limb(1,'planet',0,0,0);g.rotation.y=i*2.1;ball(g,mat([0xffaaff,0x64eaff,0xffd46b][i],.1,.35),1.23,.35,0,.13)}}
  const particles:T.Mesh[]=[];if(bird||cosmic){for(let i=0;i<18;i++){const p=ball(root,bird?gold:mat(0x9beaff,0,.65),0,0,0,.025+(i%3)*.012);particles.push(p)}}return {root,body,parts,eyes,particles};
 }
-export default function Companion({urgent=false}:{urgent?:boolean}){
- const mount=useRef<HTMLDivElement>(null),speed=useRef(urgent),[id]=useState(()=>profile().equipped),[enabled,setEnabled]=useState(()=>localStorage.getItem('chaos-3d')!=='off'&&!matchMedia('(prefers-reduced-motion: reduce)').matches),[failed,setFailed]=useState(false);
+export default function Companion({urgent=false,previewId}:{urgent?:boolean;previewId?:string}){
+ const mount=useRef<HTMLDivElement>(null),speed=useRef(urgent),[equipped]=useState(()=>profile().equipped),[enabled,setEnabled]=useState(()=>localStorage.getItem('chaos-3d')!=='off'&&!matchMedia('(prefers-reduced-motion: reduce)').matches),[failed,setFailed]=useState(false);
+ const id=previewId||equipped;
  useEffect(()=>{speed.current=urgent},[urgent]);
  useEffect(()=>{if(!enabled||!mount.current)return;const el=mount.current;let renderer:T.WebGLRenderer;try{renderer=new T.WebGLRenderer({alpha:true,antialias:true,powerPreference:'low-power'})}catch{setFailed(true);return}
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(36,1,.1,50);camera.position.set(0,1.1,5.6);camera.lookAt(0,.12,0);renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.outputColorSpace=T.SRGBColorSpace;renderer.setClearColor(0,0);el.appendChild(renderer.domElement);
