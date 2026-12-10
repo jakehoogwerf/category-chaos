@@ -11,7 +11,7 @@ async function session():Promise<Session>{
  data.expires_at=Math.floor(Date.now()/1000)+(data.expires_in||3600);localStorage.setItem('chaos-session',JSON.stringify(data));return data as Session;})();
  try{return await pending}finally{pending=undefined}
 }
-export type Room={room_id:string;pin:string;phase:string;mode:string;duration:number;rounds:number;is_host:boolean;players:{id:string;nickname:string;avatar:string;team_id:string|null}[]};
+export type Room={room_id:string;pin:string;phase:string;mode:string;duration:number;rounds:number;is_host:boolean;can_remove_players?:boolean;players:{id:string;nickname:string;avatar:string;team_id:string|null}[]};
 async function lobbyRequest<T>(action:string,payload:Record<string,unknown>):Promise<T>{const s=await session();const r=await fetch(url+'/functions/v1/chaos-lobby',{method:'POST',headers:{apikey:key,Authorization:'Bearer '+s.access_token,'Content-Type':'application/json'},body:JSON.stringify({action,payload})});const d=await r.json();if(!r.ok)throw Error(d.error||d.message||'Connection failed');return d;}
 export function lobby(action:string,payload:Record<string,unknown>){return lobbyRequest<Room>(action,payload)}
 export type TeacherAccess={teacher_token:string;expires_at:string};
