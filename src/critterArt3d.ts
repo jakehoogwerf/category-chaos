@@ -110,9 +110,9 @@ export function premiumCreature(id:string):ArtRig|null{
  }else if(id==='mush'){
   const stem=m(0xf6e6cb,.72),cap=m(0xd95b68,.42),gills=m(0xa75e54,.76);
   profile(body,stem,[[0,-.76],[.34,-.74],[.51,-.52],[.47,-.22],[.32,.15],[.4,.51],[0,.65]],[1,1,.86]);
-  const hat=profile(body,cap,[[0,-.04],[.52,-.04],[.93,.02],[1.03,.16],[.96,.32],[.76,.55],[.44,.72],[0,.76]],[1,1,.82]);hat.position.y=.55;
-  const under=profile(body,gills,[[0,-.03],[.5,-.055],[.95,.02],[.99,.055]],[1,1,.82]);under.position.y=.55;
-  for(let i=0;i<13;i++){const a=i*2.399;const r=.26+(i%4)*.17;const spot=ell(body,stem,[r*Math.cos(a),.67+.62*Math.sqrt(1-r*r),r*Math.sin(a)*.82],[.1+.025*(i%3),.034,.085],true);spot.rotation.z=-.45*Math.cos(a);}
+  const capRig=joint(0,'cap',[0,.55,0]);const hat=profile(capRig,cap,[[0,-.04],[.52,-.04],[.93,.02],[1.03,.16],[.96,.32],[.76,.55],[.44,.72],[0,.76]],[1,1,.82]);hat.position.y=0;
+  const under=profile(capRig,gills,[[0,-.03],[.5,-.055],[.95,.02],[.99,.055]],[1,1,.82]);under.position.y=0;
+  for(let i=0;i<13;i++){const a=i*2.399;const r=.26+(i%4)*.17;const spot=ell(capRig,stem,[r*Math.cos(a),.12+.62*Math.sqrt(1-r*r),r*Math.sin(a)*.82],[.1+.025*(i%3),.034,.085],true);spot.rotation.z=-.45*Math.cos(a);}
   face(.05,.4,.23,.85);smile(-.33,.48);
   for(const side of [-1,1]){const arm=joint(side,'arm',[side*.42,-.22,0]);tube(arm,stem,[[0,0,0],[side*.2,-.12,0],[side*.3,-.28,.16]],[.13,.13,.07]);}
   feet();
