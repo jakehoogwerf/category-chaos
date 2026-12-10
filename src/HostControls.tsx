@@ -1,0 +1,16 @@
+import {useState} from 'react';
+import type {Room,GameState} from './api';
+import {Portrait} from './ArenaViews';
+export function HostProgress({room,state,seconds,busy,onReview,onClose}:{room:Room;state:GameState;seconds:number;busy:boolean;onReview:()=>void;onClose:()=>void}){
+ const [confirm,setConfirm]=useState(false);
+ const known=typeof state.response_count==='number'&&typeof state.response_total==='number',count=state.response_count||0,total=state.response_total||0;
+ return <section className="host-control-panel"><div className="host-control-heading"><h2>{seconds>0?'Players are answering':'Time to check answers'}</h2><span>PRIVATE CONTROL CENTRE</span></div><div className="host-control-stats"><div><small>QUESTION</small><strong>{state.round?.number} / {room.rounds}</strong></div><div><small>{room.mode==='team'?'TEAMS RESPONDED':'PLAYERS RESPONDED'}</small><strong className="host-count">{known?count+' / '+total:'—'}</strong></div><div><small>TIME LEFT</small><strong>{seconds}s</strong></div></div>
+ <p>{state.categories[0]?.label} · Letter {state.round?.letter}. Answer text stays private during play.</p>{known&&<div className="moderation-track" role="progressbar" aria-label="Players responded" aria-valuemin={0} aria-valuemax={Math.max(1,total)} aria-valuenow={Math.min(count,total)}><i style={{width:Math.min(100,100*count/Math.max(1,total))+'%'}}/></div>}
+ {seconds===0?<button className="arena-primary" disabled={busy} onClick={onReview}>REVIEW ANSWERS →</button>:known&&!confirm?<button className="arena-secondary" disabled={busy} onClick={()=>setConfirm(true)}>{count===total&&total>0?'Everyone responded · review now':'End answering early'}</button>:null}
+ {confirm&&seconds>0&&<div className="host-confirm" role="alert"><strong>Close answers for everyone?</strong><p>Only answers received before closing will count. {known&&count<total?total-count+' '+(room.mode==='team'?'teams have':'players have')+' not responded yet.':''}</p><div className="host-control-actions"><button disabled={busy} onClick={()=>{setConfirm(false);onClose()}}>Close and review</button><button className="arena-secondary" onClick={()=>setConfirm(false)}>Keep timer running</button></div></div>}</section>
+}
+export function LobbyModeration({room,busy,onRemove}:{room:Room;busy:boolean;onRemove:(id:string)=>void}){
+ const [selected,setSelected]=useState('');
+ const p=room.players.find(p=>p.id===selected);
+ return <section className="host-control-panel"><div className="host-control-heading"><h2>Waiting room controls</h2><span>{room.players.length} players</span></div><p>Remove an inappropriate nickname or accidental join before the game starts.</p><div className="host-roster-list">{room.players.map(p=><div key={p.id}><Portrait id={p.avatar}/><strong>{p.nickname}</strong><button className="arena-secondary" disabled={busy} aria-label={'Remove '+p.nickname} onClick={()=>setSelected(p.id)}>Remove</button></div>)}</div>{p&&<div className="host-confirm" role="alert"><strong>Remove {p.nickname}?</strong><p>This browser's guest identity cannot rejoin this room. Other rooms are unaffected.</p><div className="host-control-actions"><button disabled={busy} onClick={()=>{setSelected('');onRemove(p.id)}}>Confirm removal</button><button className="arena-secondary" onClick={()=>setSelected('')}>Cancel</button></div></div>}</section>
+}

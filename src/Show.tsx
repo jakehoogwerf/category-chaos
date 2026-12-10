@@ -6,3 +6,12 @@ export function SoundToggle(){const [enabled,setEnabled]=useState(()=>localStora
 export function cue(force=false){if(!force&&localStorage.getItem('chaos-sound')!=='yes')return;try{const ctx=new AudioContext();void ctx.resume();[440,554,659].forEach((hz,i)=>{const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=hz;o.type='sine';o.connect(g);g.connect(ctx.destination);const t=ctx.currentTime+i*.09;g.gain.setValueAtTime(.06,t);g.gain.exponentialRampToValueAtTime(.001,t+.18);o.start(t);o.stop(t+.2)});window.setTimeout(()=>void ctx.close(),600)}catch{}}
 
 export function MusicToggle(){const [on,setOn]=useState(false);useEffect(()=>{if(!on)return;let ctx:AudioContext;try{ctx=new AudioContext();void ctx.resume()}catch{return}let i=0;const notes=[261.63,329.63,392,329.63,293.66,349.23,440,349.23];function beat(){const o=ctx.createOscillator(),g=ctx.createGain();o.type='triangle';o.frequency.value=notes[i++%notes.length];o.connect(g);g.connect(ctx.destination);const t=ctx.currentTime;g.gain.setValueAtTime(.001,t);g.gain.linearRampToValueAtTime(.025,t+.025);g.gain.exponentialRampToValueAtTime(.001,t+.28);o.start(t);o.stop(t+.3)}beat();const timer=window.setInterval(beat,360);return()=>{clearInterval(timer);void ctx.close()}},[on]);return <button className="secondary sound-toggle" aria-pressed={on} onClick={()=>setOn(!on)}>{on?'Music on':'Music off'}</button>}
+
+export function revealCue(kind:string){
+ if(localStorage.getItem('chaos-sound')!=='yes')return;
+ try{const ctx=new AudioContext();void ctx.resume().then(()=>{if(ctx.state!=='running')return;
+ const notes=kind==='bonus'?[392,494,587,784,988]:kind==='duplicate'?[440,330]:kind==='unique'?[523,659,784]:[330,392];
+ for(let i=0;i<4;i++){const o=ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime+i*.13;o.type='triangle';o.frequency.setValueAtTime(100,t);o.frequency.exponentialRampToValueAtTime(46,t+.07);g.gain.setValueAtTime(.035,t);g.gain.exponentialRampToValueAtTime(.001,t+.10);o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+.11)}
+ notes.forEach((hz,i)=>{const o=ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime+.55+i*.11;o.type='sine';o.frequency.value=hz;g.gain.setValueAtTime(.045,t);g.gain.exponentialRampToValueAtTime(.001,t+.22);o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+.23)})
+ }).catch(()=>{});window.setTimeout(()=>void ctx.close().catch(()=>{}),2200)}catch{}
+}
