@@ -61,3 +61,5 @@
 @media(prefers-reduced-motion:reduce){.party-reveal .show-moment,.party-reveal .show-points,.theatre-lights,.arena-rankings.final .podium-art{animation:none!important}.theatre-suspense,.show-confetti{display:none!important}}
 html[data-chaos-motion=off] .party-reveal .show-moment,html[data-chaos-motion=off] .party-reveal .show-points,html[data-chaos-motion=off] .theatre-lights,html[data-chaos-motion=off] .arena-rankings.final .podium-art{animation:none!important}
 html[data-chaos-motion=off] .theatre-suspense,html[data-chaos-motion=off] .show-confetti{display:none!important}
+
+.host-roster-list{display:grid;gap:5px;max-height:240px;overflow:auto}.host-roster-list>div{display:grid;grid-template-columns:38px minmax(0,1fr) auto;align-items:center;gap:8px;background:#1e162e;border-radius:8px;padding:5px 9px}.host-roster-list .arena-portrait{width:34px;height:34px}.host-roster-list strong{font-size:13px;overflow-wrap:anywhere}.host-roster-list button{font-size:11px;padding:6px 9px}
