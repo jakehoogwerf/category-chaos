@@ -5,7 +5,7 @@ import {recordGame} from './teacher';
 import CategoryLibrary from './CategoryLibrary';
 import {ShowReview,AnswerShow} from './QuestionShow';
 import {HostProgress,LobbyModeration} from './HostControls';
-import {categoryPacks,allCategories,funnyCategories,chooseFresh,recentQuestions,rememberQuestions} from './categoryPacks';
+import {allCategories,funnyCategories,chooseFresh,recentQuestions,rememberQuestions} from './categoryPacks';
 import {SoundToggle,MusicToggle,cue} from './Show';
 import {LobbyPanel,RoundHeader,Waiting,Reveal,Rankings,Portrait} from './ArenaViews';
 import './game.css';
