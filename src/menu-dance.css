@@ -1,0 +1,24 @@
+/* Explicit dance is not decorative autoplay. The menu animation switch must not disable it. */
+.student-first .feature-frame .menu-dance{position:absolute;inset:0;display:grid;place-items:center;padding:8px;min-width:0;min-height:0}
+.menu-dance .critter-look,.menu-dance .look-art{position:absolute;inset:0;display:grid;place-items:center}
+.menu-dance-square{position:relative;width:min(100%,340px);height:100%;max-width:100%;min-height:0;aspect-ratio:1;display:grid;place-items:center}
+.menu-dance-portrait{width:100%;height:100%;display:grid;place-items:center;transform-origin:50% 75%;will-change:transform}
+.menu-dance-portrait img,.menu-dance-portrait svg{width:100%;height:100%;object-fit:contain}
+.menu-dance.dance-active{animation:none!important}
+.menu-dance.dance-active .menu-dance-portrait{animation:portrait-bop 1.25s ease-in-out infinite}
+.menu-dance.dance-active .dance-blob{animation:portrait-jelly 1.25s ease-in-out infinite}
+.menu-dance.dance-active .dance-mush,.menu-dance.dance-active .dance-duck,.menu-dance.dance-active .dance-cactus{animation:portrait-shuffle 1.5s ease-in-out infinite}
+.menu-dance.dance-active .dance-robot{animation:portrait-robot 1.25s steps(1,end) infinite}
+.menu-dance.dance-active .dance-ghost{animation:portrait-float 2s ease-in-out infinite}
+.dance-atlas{width:100%;max-width:100%;height:auto;aspect-ratio:1;max-height:100%;background-repeat:no-repeat;background-size:800% 600%;animation:atlas-dance 4.444s steps(1,end) infinite}
+.menu-dance.dance-active .move-spin{animation:move-spin 4.444s ease-in-out infinite}
+.menu-dance.dance-active .move-stomp{animation:move-stomp 1.11s ease-in-out infinite}
+.menu-dance.dance-active .move-disco{animation:move-disco 1.11s ease-in-out infinite}
+@keyframes move-spin{0%,70%,100%{transform:none}82%{transform:scaleX(.1)}90%{transform:scaleX(-1)}96%{transform:scaleX(.1)}}
+@keyframes move-stomp{0%,100%{transform:translateY(2%) scaleY(.96)}45%{transform:translateY(-5%) scaleY(1.02)}}
+@keyframes move-disco{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+.menu-dance.dance-reduced .menu-dance-portrait{animation:gentle-dance 1.2s ease-in-out 1!important}
+.menu-dance.dance-reduced .menu-dance-square{animation:none!important}
+@keyframes gentle-dance{0%,100%{transform:none}50%{transform:translateY(-2%)}}
+@keyframes atlas-dance{0.00000%{background-position:0% 0%}2.08333%{background-position:14.285714285714286% 0%}4.16667%{background-position:28.571428571428573% 0%}6.25000%{background-position:42.857142857142854% 0%}8.33333%{background-position:57.142857142857146% 0%}10.41667%{background-position:71.42857142857143% 0%}12.50000%{background-position:85.71428571428571% 0%}14.58333%{background-position:100% 0%}16.66667%{background-position:0% 20%}18.75000%{background-position:14.285714285714286% 20%}20.83333%{background-position:28.571428571428573% 20%}22.91667%{background-position:42.857142857142854% 20%}25.00000%{background-position:57.142857142857146% 20%}27.08333%{background-position:71.42857142857143% 20%}29.16667%{background-position:85.71428571428571% 20%}31.25000%{background-position:100% 20%}33.33333%{background-position:0% 40%}35.41667%{background-position:14.285714285714286% 40%}37.50000%{background-position:28.571428571428573% 40%}39.58333%{background-position:42.857142857142854% 40%}41.66667%{background-position:57.142857142857146% 40%}43.75000%{background-position:71.42857142857143% 40%}45.83333%{background-position:85.71428571428571% 40%}47.91667%{background-position:100% 40%}50.00000%{background-position:0% 60%}52.08333%{background-position:14.285714285714286% 60%}54.16667%{background-position:28.571428571428573% 60%}56.25000%{background-position:42.857142857142854% 60%}58.33333%{background-position:57.142857142857146% 60%}60.41667%{background-position:71.42857142857143% 60%}62.50000%{background-position:85.71428571428571% 60%}64.58333%{background-position:100% 60%}66.66667%{background-position:0% 80%}68.75000%{background-position:14.285714285714286% 80%}70.83333%{background-position:28.571428571428573% 80%}72.91667%{background-position:42.857142857142854% 80%}75.00000%{background-position:57.142857142857146% 80%}77.08333%{background-position:71.42857142857143% 80%}79.16667%{background-position:85.71428571428571% 80%}81.25000%{background-position:100% 80%}83.33333%{background-position:0% 100%}85.41667%{background-position:14.285714285714286% 100%}87.50000%{background-position:28.571428571428573% 100%}89.58333%{background-position:42.857142857142854% 100%}91.66667%{background-position:57.142857142857146% 100%}93.75000%{background-position:71.42857142857143% 100%}95.83333%{background-position:85.71428571428571% 100%}97.91667%{background-position:100% 100%}100%{background-position:0% 0%}}
+@media(max-width:580px){.menu-dance-square{width:min(100%,225px)}}
