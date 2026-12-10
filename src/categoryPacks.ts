@@ -47,3 +47,8 @@ export function randomCategories(pool:string[],count:number,previous:string[]=[]
  const fresh=shuffle(unique.filter(x=>!recent.has(x.toLowerCase()))),used=shuffle(unique.filter(x=>recent.has(x.toLowerCase())));
  return [...fresh,...used].slice(0,Math.max(0,Math.min(12,count)));
 }
+
+export const funnyCategories=[...new Set(categoryPacks.filter(p=>p.theme==='Funny'||p.theme==='Imagination').flatMap(p=>p.categories))];
+export function recentQuestions(roomId?:string):string[]{try{const a=JSON.parse(localStorage.getItem(roomId?'chaos-questions:'+roomId:'chaos-recent-questions')||'[]');return Array.isArray(a)?a.filter(x=>typeof x==='string'):[]}catch{return []}}
+export function rememberQuestions(roomId:string,labels:string[]){try{for(const key of ['chaos-questions:'+roomId,'chaos-recent-questions']){const old=key==='chaos-recent-questions'?recentQuestions():recentQuestions(roomId);localStorage.setItem(key,JSON.stringify([...new Set([...old.filter(x=>!labels.includes(x)),...labels])].slice(-100)))}}catch{}}
+export function chooseFresh(pool:string[],count:number,used:string[],recent:string[]=[]){const unseen=pool.filter(x=>!used.includes(x)),fresh=unseen.filter(x=>!recent.includes(x));return [...randomCategories(fresh,count),...randomCategories(unseen.filter(x=>!fresh.includes(x)),count),...randomCategories(pool.filter(x=>used.includes(x)),count)].slice(0,count)}
