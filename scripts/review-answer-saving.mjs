@@ -29,7 +29,7 @@ try{
   await r.fulfill({json:state(),headers});
  });
  await page.goto('http://127.0.0.1:4173/');await page.getByRole('textbox',{name:'An animal'}).waitFor();
- assert.equal(await page.locator('.arena-lobby').count(),0);
+ assert.equal(await page.locator('.arena-lobby').count(),0);assert.equal(await page.locator('.sound-toggle').count(),0);await page.locator('.companion').waitFor();assert.equal(await page.locator('.companion button,.companion input').count(),0);checks.push('Student gameplay settings are locked while the companion remains visible');
  await page.getByRole('textbox',{name:'An animal'}).fill('Peng');
  await page.waitForFunction(()=>document.querySelector('.arena-savebar strong')?.textContent==='Saving answers…');
  assert(await page.getByRole('textbox',{name:'An animal'}).isEnabled());
