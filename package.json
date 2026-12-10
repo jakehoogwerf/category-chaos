@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build && node scripts/verify-portraits.mjs"
+    "build": "tsc --noEmit && vite build && node scripts/verify-portraits.mjs && node scripts/verify-dances.mjs"
   },
   "dependencies": {
     "react": "19.1.0",

@@ -23,6 +23,7 @@ jobs:
           node scripts/bake-portraits.mjs
           node --experimental-strip-types scripts/review-categories.mjs
           node scripts/review-question-show.mjs
+          node scripts/review-dance.mjs
           node scripts/review-menu.mjs
           node scripts/review-arena.mjs
           node scripts/review-answer-saving.mjs
