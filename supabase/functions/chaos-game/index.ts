@@ -12,7 +12,7 @@ if(!auth.ok)return reply({error:"Invalid session"},401);
 const user=await auth.json();if(!uuid(user.id))return reply({error:"Invalid session"},401);
 const raw=await req.text();if(raw.length>8192)return reply({error:"Request too large"},413);
 const {action,payload}=JSON.parse(raw);
-if(!["start","answer","review","judge","score","state","assign","display"].includes(action)||!payload||!uuid(payload.room_id))return reply({error:"Invalid request"},400);
+if(!["start","answer","review","judge","score","state","assign","display","advance"].includes(action)||!payload||!uuid(payload.room_id))return reply({error:"Invalid request"},400);
 if(action==="answer"&&(!uuid(payload.category_id)||typeof payload.answer!=="string"||payload.answer.length>120))return reply({error:"Invalid answer"},400);
 if(action==="judge"&&(!uuid(payload.answer_id)||!["accepted","rejected"].includes(payload.verdict)))return reply({error:"Invalid verdict"},400);
 if(action==="start"&&(!Array.isArray(payload.categories)||payload.categories.length<3||payload.categories.length>12||payload.categories.some((x:unknown)=>typeof x!=="string"||!x.trim()||x.length>100)))return reply({error:"Invalid categories"},400);
@@ -27,7 +27,7 @@ if(!assigned.ok)return reply({error:"Cannot assign teams"},400);
 }
 const result=await fetch(url+"/rest/v1/rpc/chaos_game",{method:"POST",headers:{apikey:key,Authorization:"Bearer "+key,"Content-Type":"application/json"},body:JSON.stringify({actor:user.id,action:action==="assign"?"state":action,payload})});
 const data=await result.json();
-if(!result.ok){const allowed=["Room unavailable","Cannot start","Game complete","Invalid categories","Round closed","Invalid answer","Invalid category","Cannot review","Cannot judge","Review incomplete","Assign all players to teams"];return reply({error:allowed.includes(data.message)?data.message:"Unable to complete request"},400);}
+if(!result.ok){const allowed=["Room unavailable","Cannot start","Game complete","Invalid categories","Round closed","Invalid answer","Invalid category","Cannot review","Cannot judge","Review incomplete","Cannot advance","Answer changed by teammate","Assign all players to teams"];return reply({error:allowed.includes(data.message)?data.message:"Unable to complete request"},400);}
 return reply(data);
 }catch{return reply({error:"Unable to complete request"},400);}
 });
