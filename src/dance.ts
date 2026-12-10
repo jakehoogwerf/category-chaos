@@ -31,7 +31,8 @@ export function poseDance(rig:ArtRig,id:string,beat:number,urgent:boolean,mood:s
  if(variant==='disco'){body.rotation.z+=.12*step;arms+=.3}
  for(const p of parts){
   if(p.kind==='orbit'){p.node.rotation.z=beat*.55;continue}
-  if(p.kind==='planet'){p.node.rotation.y=p.side*beat*.35;continue}
+  if(p.kind==='planet'){if(p.node.userData.danceBase===undefined)p.node.userData.danceBase=p.node.rotation.y;p.node.rotation.y=Number(p.node.userData.danceBase)+beat*.35;continue}
+  if(p.kind==='cap'){p.node.rotation.z=.12*sin(t);p.node.scale.y=1+.055*cos(t);continue}
   if(p.kind==='tail'){p.node.rotation.y=.55*sin(t/2);continue}
   if(p.kind==='arm'){const a=id==='robot'?Math.sign(sin(t/2+p.side*pi/2)):sin(t/2+p.side*pi/2);p.node.rotation.z=p.side*(.35+arms*a);if(id==='robot')p.node.rotation.x=.45*Math.sign(sin(t+p.side));continue}
   if(p.kind==='leg'){p.node.rotation.x=legs*sin(t/2+p.side*pi/2);continue}
