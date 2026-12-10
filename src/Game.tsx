@@ -12,8 +12,8 @@ const Companion=lazy(()=>import('./Companion'));
 type Sheet=Record<string,string>;
 type Conflict={local:string;remote:string};
 const icons=['✦','●','◆','▲','✧','■'];
-export default function Game({room,onLeave,teacherToken}:{room:Room;onLeave:()=>void;teacherToken?:string}){
- const [state,setState]=useState<GameState|null>(null),[error,setError]=useState(''),[busy,setBusy]=useState(false),[categories,setCategories]=useState(categoryPacks[0].categories.slice(0,5).join('\n')),[draft,setDraft]=useState<Sheet>({}),[now,setNow]=useState(Date.now()),[offset,setOffset]=useState(0),[teamCount,setTeamCount]=useState(2),[reveal,setReveal]=useState(1),[reaction,setReaction]=useState<'dance'|'saved'|'thinking'|'celebrate'>('dance'),[conflicts,setConflicts]=useState<Record<string,Conflict>>({}),[ack,setAck]=useState<Sheet>({}),[retry,setRetry]=useState(0),[saving,setSaving]=useState(false),[leave,setLeave]=useState(false),[invalid,setInvalid]=useState<Sheet>({}),[previousCategories,setPreviousCategories]=useState<string[]>([]),[questionOverride,setQuestionOverride]=useState('');
+export default function Game({room,onLeave,teacherToken,initialCategories}:{room:Room;onLeave:()=>void;teacherToken?:string;initialCategories?:string[]}){
+ const [state,setState]=useState<GameState|null>(null),[error,setError]=useState(''),[busy,setBusy]=useState(false),[categories,setCategories]=useState((initialCategories?.length?initialCategories.slice(0,12):categoryPacks[0].categories.slice(0,5)).join('\n')),[draft,setDraft]=useState<Sheet>({}),[now,setNow]=useState(Date.now()),[offset,setOffset]=useState(0),[teamCount,setTeamCount]=useState(2),[reveal,setReveal]=useState(1),[reaction,setReaction]=useState<'dance'|'saved'|'thinking'|'celebrate'>('dance'),[conflicts,setConflicts]=useState<Record<string,Conflict>>({}),[ack,setAck]=useState<Sheet>({}),[retry,setRetry]=useState(0),[saving,setSaving]=useState(false),[leave,setLeave]=useState(false),[invalid,setInvalid]=useState<Sheet>({}),[previousCategories,setPreviousCategories]=useState<string[]>([]),[questionOverride,setQuestionOverride]=useState('');
  const draftRef=useRef<Sheet>({}),saved=useRef<Sheet>({}),revision=useRef<Record<string,number>>({}),conflictRef=useRef<Record<string,Conflict>>({}),roundId=useRef(''),locked=useRef(false),sequence=useRef(0),current=useRef<GameState|null>(null),clockOffset=useRef(0),active=useRef(true),invalidRef=useRef<Sheet>({});
  function updateDraft(next:Sheet){draftRef.current=next;setDraft(next)}
  function updateConflicts(next:Record<string,Conflict>){conflictRef.current=next;setConflicts(next)}
@@ -37,7 +37,7 @@ export default function Game({room,onLeave,teacherToken}:{room:Room;onLeave:()=>
  useEffect(()=>{const t=window.setInterval(()=>setNow(Date.now()),250);return()=>clearInterval(t)},[]);
  useEffect(()=>{if(state?.phase==='playing'||state?.phase==='finished')cue();setReveal(1)},[state?.phase,state?.round?.id]);
  useEffect(()=>{if(!room.is_host&&state?.phase==='finished'&&typeof state.personal_points==='number')award(room.room_id,state.personal_points,state.scores.length>0&&state.personal_points===state.scores[0].points)},[room.room_id,room.is_host,state?.phase,state?.personal_points]);
- useEffect(()=>{if(room.is_host&&state?.phase==='finished')recordGame(room.room_id,state.scores)},[room.room_id,room.is_host,state?.phase]);
+ useEffect(()=>{if(room.is_host&&teacherToken&&state?.phase==='finished')recordGame(room.room_id,state.scores,state.round?.number||room.rounds)},[room.room_id,room.is_host,state?.phase,teacherToken]);
  useEffect(()=>{if(reaction!=='saved')return;const t=window.setTimeout(()=>setReaction('dance'),1200);return()=>clearTimeout(t)},[reaction]);
  const seconds=Math.max(0,Math.ceil((Date.parse(state?.round?.ends_at||'')-now-offset)/1000)||0);
  const dirty=(state?.categories||[]).filter(c=>(draft[c.id]||'')!==(ack[c.id]||''));
