@@ -5,7 +5,7 @@ import {CritterArt,critters} from './critters';
 import './companion.css';
 type Part={node:T.Group;side:number;kind:string};
 function creature(id:string){
- const root=new T.Group(),body=new T.Group(),parts:Part[]=[];root.add(body);
+ const root=new T.Group(),body=new T.Group(),parts:Part[]=[],eyes:T.Group[]=[];root.add(body);
  const colors:Record<string,number>={blob:0x91e844,mush:0xe85d8c,bat:0x8264df,robot:0x36cbd0,kraken:0x9153df,phoenix:0xff8b26,void:0x35206c};
  const color=colors[id]||colors.blob;
  const mat=(c:number,metal=0,glow=0)=>new T.MeshStandardMaterial({color:c,roughness:.36,metalness:metal,emissive:c,emissiveIntensity:glow});
@@ -19,7 +19,7 @@ function creature(id:string){
  if(mush){ball(body,cream,0,.25,0,.55,.65,.5);ball(body,skin,0,.8,0,1.05,.43,.85);for(let i=0;i<6;i++){const a=i*Math.PI/3;ball(body,cream,Math.cos(a)*.66,.99,Math.sin(a)*.48,.14,.055,.13)}}
  for(const side of [-1,1]){
  const x=side*.32,y=mush?.25:.28,z=robot?.59:.55;
- ball(body,white,x,y,z,.23,.28,.13);ball(body,dark,x+side*.025,y,z+.12,.105,.15,.06);ball(body,white,x-.035,y+.07,z+.17,.04);
+ const eye=new T.Group();eye.position.set(x,y,z);body.add(eye);eyes.push(eye);ball(eye,white,0,0,0,.23,.28,.13);ball(eye,dark,side*.025,0,.12,.105,.15,.06);ball(eye,white,-.035,.07,.17,.04);
  if(!oct){const leg=limb(side,'leg',side*.38,-.62,0);ball(leg,skin,0,-.18,.12,.23,.29,.25);ball(leg,robot?gold:skin,0,-.37,.23,.29,.14,.33)}
  const arm=limb(side,'arm',side*.73,.05,0);
  if(bird||bat){for(let j=0;j<5;j++){const feather=ball(arm,bird?(j%2?gold:skin):skin,side*(.27+j*.12),.08-j*.10,-.04,.48,.13,.16);feather.rotation.z=side*(.5-j*.13)}}
@@ -31,7 +31,7 @@ function creature(id:string){
  else ball(body,dark,0,-.13,.65,.17,.075,.055);
  if(oct){for(let i=0;i<8;i++){const a=i*Math.PI/4,g=limb(i%2?1:-1,'tentacle',Math.cos(a)*.52,-.48,Math.sin(a)*.38);g.rotation.y=-a;for(let j=0;j<4;j++){ball(g,skin,.16+j*.17,-.10-j*.07,0,.19-j*.025);ball(g,cream,.16+j*.17,-.19-j*.07,.12,.075-j*.008)}}}
  if(cosmic){const ring=mesh(new T.TorusGeometry(1.15,.045,12,64),gold,root,0,.15,0);ring.rotation.x=1.1;parts.push({node:ring as unknown as T.Group,side:1,kind:'orbit'});for(let i=0;i<3;i++){const g=limb(1,'planet',0,0,0);g.rotation.y=i*2.1;ball(g,mat([0xffaaff,0x64eaff,0xffd46b][i],.1,.35),1.23,.35,0,.13)}}
- return {root,body,parts};
+ const particles:T.Mesh[]=[];if(bird||cosmic){for(let i=0;i<18;i++){const p=ball(root,bird?gold:mat(0x9beaff,0,.65),0,0,0,.025+(i%3)*.012);particles.push(p)}}return {root,body,parts,eyes,particles};
 }
 export default function Companion({urgent=false}:{urgent?:boolean}){
  const mount=useRef<HTMLDivElement>(null),speed=useRef(urgent),[id]=useState(()=>profile().equipped),[enabled,setEnabled]=useState(()=>localStorage.getItem('chaos-3d')!=='off'&&!matchMedia('(prefers-reduced-motion: reduce)').matches),[failed,setFailed]=useState(false);
@@ -39,10 +39,10 @@ export default function Companion({urgent=false}:{urgent?:boolean}){
  useEffect(()=>{if(!enabled||!mount.current)return;const el=mount.current;let renderer:T.WebGLRenderer;try{renderer=new T.WebGLRenderer({alpha:true,antialias:true,powerPreference:'low-power'})}catch{setFailed(true);return}
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(36,1,.1,50);camera.position.set(0,1.1,5.6);camera.lookAt(0,.12,0);renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.outputColorSpace=T.SRGBColorSpace;renderer.setClearColor(0,0);el.appendChild(renderer.domElement);
  scene.add(new T.HemisphereLight(0xffffff,0x5b388a,2.2));const key=new T.DirectionalLight(0xffe5c7,3);key.position.set(3,5,4);scene.add(key);const rim=new T.DirectionalLight(0x9f7cff,2);rim.position.set(-3,2,-3);scene.add(rim);
- const {root,body,parts}=creature(id);scene.add(root);const floor=new T.Mesh(new T.CircleGeometry(1.2,48),new T.MeshBasicMaterial({color:0x9b72e8,transparent:true,opacity:.22}));floor.rotation.x=-Math.PI/2;floor.position.y=-1.15;scene.add(floor);
+ const {root,body,parts,eyes,particles}=creature(id);scene.add(root);const floor=new T.Mesh(new T.CircleGeometry(1.2,48),new T.MeshBasicMaterial({color:0x9b72e8,transparent:true,opacity:.22}));floor.rotation.x=-Math.PI/2;floor.position.y=-1.15;scene.add(floor);
  const resize=()=>{const w=el.clientWidth||200,h=el.clientHeight||220;renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix()};const observer=new ResizeObserver(resize);observer.observe(el);resize();
- let frame=0,last=0,phase=0;function animate(t:number){frame=requestAnimationFrame(animate);if(document.hidden||t-last<32)return;const dt=Math.min(.07,(t-last)/1000);last=t;phase+=dt*(speed.current?7:3.5);const wave=Math.sin(phase);root.position.y=.09+.14*Math.abs(wave);root.rotation.y=.25*Math.sin(phase*.55);body.rotation.z=.12*wave;body.scale.y=1+.045*Math.cos(phase*2);for(const p of parts){if(p.kind==='orbit')p.node.rotation.z=phase*.35;else if(p.kind==='planet')p.node.rotation.y+=dt;else if(p.kind==='arm')p.node.rotation.z=p.side*(.3+.65*Math.sin(phase+p.side));else if(p.kind==='leg')p.node.rotation.x=.4*Math.sin(phase+p.side);else p.node.rotation.z=.25*Math.sin(phase+p.side)}renderer.render(scene,camera)}frame=requestAnimationFrame(animate);
+ let frame=0,last=0,phase=0;function animate(t:number){frame=requestAnimationFrame(animate);if(document.hidden||t-last<32)return;const dt=Math.min(.07,(t-last)/1000);last=t;phase+=dt*(speed.current?7:3.5);const wave=Math.sin(phase);root.position.y=.09+.14*Math.abs(wave);root.rotation.y=.25*Math.sin(phase*.55);body.rotation.z=.12*wave;body.scale.y=1+.045*Math.cos(phase*2);const blink=phase%17;for(const eye of eyes)eye.scale.y=blink<.45?Math.max(.08,Math.abs(blink-.225)/.225):1;switch(id){case 'blob':body.scale.set(1-.09*wave,1+.14*wave,1-.09*wave);break;case 'mush':root.rotation.y=.55*Math.sin(phase*.5);body.rotation.z=.23*wave;break;case 'bat':root.position.y=.35+.23*Math.sin(phase);break;case 'robot':root.rotation.y=.4*Math.sign(Math.sin(phase*.5));body.rotation.z=.14*Math.sign(wave);break;case 'kraken':root.rotation.y=.45*Math.sin(phase*.4);break;case 'phoenix':root.position.y=.35+.25*Math.abs(wave);root.rotation.y=.45*Math.sin(phase*.4);break;case 'void':root.position.y=.45+.15*Math.sin(phase*.5);root.rotation.y=phase*.16;break;}particles.forEach((p,i)=>{const a=phase*.7+i*2.399;const h=(phase*.18+i/18)%1;p.position.set(Math.cos(a)*(.75+h*.5),-1+h*2.5,Math.sin(a)*(.65+h*.4));p.scale.setScalar(.025+(i%3)*.012*(1+Math.sin(a)));});for(const p of parts){if(p.kind==='orbit')p.node.rotation.z=phase*.35;else if(p.kind==='planet')p.node.rotation.y+=dt;else if(p.kind==='arm')p.node.rotation.z=p.side*(.3+.65*(id==='robot'?Math.sign(Math.sin(phase+p.side)):Math.sin(phase+p.side)));else if(p.kind==='leg')p.node.rotation.x=.4*Math.sin(phase+p.side);else p.node.rotation.z=.25*Math.sin(phase+p.side)}renderer.render(scene,camera)}frame=requestAnimationFrame(animate);
  return()=>{cancelAnimationFrame(frame);observer.disconnect();scene.traverse(o=>{if(o instanceof T.Mesh){o.geometry.dispose();const m=Array.isArray(o.material)?o.material:[o.material];m.forEach(x=>x.dispose())}});renderer.dispose();renderer.domElement.remove()};
  },[enabled,id]);
- const info=critters.find(c=>c.id===id);return <aside className="companion"><div className="companion-stage" ref={mount}>{(!enabled||failed)&&<CritterArt id={id}/>}</div><strong>{info?.name||'Bloop'}</strong><small>{urgent?'Final seconds!':'Your dancing companion'}</small><button className="secondary" aria-pressed={enabled&&!failed} onClick={()=>{const next=!enabled;setEnabled(next);localStorage.setItem('chaos-3d',next?'on':'off')}}>{enabled&&!failed?'Pause 3D':'Enable 3D'}</button></aside>
+ const info=critters.find(c=>c.id===id);return <aside className="companion"><div className="companion-stage" ref={mount}>{(!enabled||failed)&&<CritterArt id={id}/>}</div><strong>{info?.name||'Bloop'}</strong><small>{urgent?'Final seconds!':'Your dancing companion'}</small><button className="secondary" aria-pressed={enabled&&!failed} onClick={()=>{const next=!enabled;setFailed(false);setEnabled(next);localStorage.setItem('chaos-3d',next?'on':'off')}}>{enabled&&!failed?'Pause 3D':'Enable 3D'}</button></aside>
 }
