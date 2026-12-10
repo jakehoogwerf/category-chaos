@@ -22,4 +22,4 @@ export const catalog:Cosmetic[]=[
 ];
 export const slots:Slot[]=['skin','accessory','move','effect'];
 export const cosmeticKey=(slot:Slot,id:string)=>slot+':'+id;
-export const skinFilter:Record<string,string>={original:'none',bubblegum:'hue-rotate(105deg) saturate(1.15)',ice:'hue-rotate(95deg) saturate(.75) brightness(1.08)',gold:'sepia(.65) saturate(1.6) hue-rotate(355deg)'};
+export const skinFilter:Record<string,string>={original:'none',bubblegum:'grayscale(.88) sepia(.8) saturate(2.4) hue-rotate(275deg)',ice:'grayscale(.85) sepia(.75) saturate(1.65) hue-rotate(145deg)',gold:'grayscale(.7) sepia(.85) saturate(2.1)'};
