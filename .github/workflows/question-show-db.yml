@@ -1,0 +1,46 @@
+name: Question show database tests
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  question-show:
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: test-only-password
+          POSTGRES_DB: chaos_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PGHOST: localhost
+      PGPORT: 5432
+      PGUSER: postgres
+      PGPASSWORD: test-only-password
+      PGDATABASE: chaos_test
+    steps:
+      - uses: actions/checkout@v4
+      - name: Bootstrap disposable roles and auth table
+        run: |
+          psql -v ON_ERROR_STOP=1 <<'SQL'
+          create role anon;
+          create role authenticated;
+          create role service_role bypassrls;
+          create schema auth;
+          create table auth.users(id uuid primary key);
+          SQL
+      - name: Apply existing database foundation and new show migration
+        run: |
+          for migration in foundation lobby game team_game core_validation moderation reveal spelling avatar_expansion question_show; do
+            psql -v ON_ERROR_STOP=1 -f "database/$migration.sql"
+          done
+      - name: Verify show engine
+        run: psql -v ON_ERROR_STOP=1 -f database/tests/question_show_test.sql
