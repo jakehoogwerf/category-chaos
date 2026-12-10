@@ -16,7 +16,7 @@ try{
  await page.addInitScript(id=>{localStorage.setItem('chaos-room',id);localStorage.setItem('chaos-session',JSON.stringify({access_token:'fixture',expires_at:Date.now()/1000+3600}))},id);
  let phase='lobby',selected=[];
  await page.route('**/functions/v1/chaos-lobby',r=>r.request().method()==='OPTIONS'?r.fulfill({status:204,headers}):r.fulfill({json:{room_id:id,pin:'123456',phase,mode:'individual',duration:60,rounds:5,is_host:true,players:[{id:'p1',nickname:'Test',avatar:'blob',team_id:null}]},headers}));
- await page.route('**/functions/v1/chaos-game',r=>{if(r.request().method()==='OPTIONS')return r.fulfill({status:204,headers});const {action,payload}=r.request().postDataJSON();if(action==='start'){selected=payload.categories;phase='playing'}return r.fulfill({json:{phase,round:phase==='playing'?{id:'r1',number:1,letter:'P',ends_at:new Date(Date.now()+60000).toISOString()}:null,server_time:new Date().toISOString(),categories:selected.map((label,i)=>({id:'c'+i,label})),answers:[],scores:[]},headers})});
+ await page.route('**/functions/v1/chaos-game',r=>{if(r.request().method()==='OPTIONS')return r.fulfill({status:204,headers});const {action,payload}=r.request().postDataJSON();if(action==='show_start'){selected=payload.categories;phase='playing'}return r.fulfill({json:{phase,round:phase==='playing'?{id:'r1',number:1,letter:'P',ends_at:new Date(Date.now()+60000).toISOString()}:null,server_time:new Date().toISOString(),categories:selected.map((label,i)=>({id:'c'+i,label})),answers:[],scores:[]},headers})});
  await page.goto('http://127.0.0.1:4173/');
  await page.getByRole('button',{name:'Browse all packs'}).click();
  assert.equal(await page.locator('.category-pack').count(),22);
@@ -30,7 +30,7 @@ try{
  await page.getByRole('button',{name:'Mixed bag',exact:true}).click();await page.getByRole('combobox',{name:'Categories per shuffle'}).selectOption('12');await page.getByRole('button',{name:/Shuffle categories/}).click();assert.equal(new Set((await textarea.inputValue()).split('\n')).size,12);
  await mkdir('art-review',{recursive:true});await page.screenshot({path:'art-review/category-library-desktop.png',fullPage:true});
  await page.setViewportSize({width:390,height:844});assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));await page.screenshot({path:'art-review/category-library-mobile.png',fullPage:true});
- await textarea.fill('An animal\nAn animal\nA food');assert(await page.getByRole('button',{name:/START ROUND/}).isDisabled());
- await textarea.fill('A job for a penguin\nA ridiculous pizza topping\nA magical object');await page.getByRole('button',{name:/START ROUND/}).click();await page.getByRole('timer').waitFor();assert.deepEqual(selected,['A job for a penguin','A ridiculous pizza topping','A magical object']);checks.push('Browser filtering, random selection, custom editing, duplicate validation and round start payload');
+ await textarea.fill('An animal\nAn animal\nA food');assert(await page.getByRole('button',{name:/START QUESTION/}).isDisabled());
+ await textarea.fill('A job for a penguin\nA ridiculous pizza topping\nA magical object');await page.getByRole('button',{name:/START QUESTION/}).click();await page.getByRole('timer').waitFor();assert.deepEqual(selected,['A job for a penguin']);checks.push('Browser filtering, random selection, custom editing, duplicate validation and round start payload');
  assert.deepEqual(errors,[]);
 }finally{await mkdir('art-review',{recursive:true});await writeFile('art-review/category-report.json',JSON.stringify({checks,errors},null,2));await browser.close()}
