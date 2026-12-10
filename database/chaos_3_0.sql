@@ -56,7 +56,7 @@ elsif action='state' then
  select * into r from chaos_private.rooms where id=(payload->>'room_id')::uuid and expires_at>now();
  if r.id is null or (r.host_id<>actor and not exists(select 1 from chaos_private.players where room_id=r.id and user_id=actor)) then raise exception 'Room unavailable'; end if;
 else raise exception 'Unknown action'; end if;
-return jsonb_build_object('room_id',r.id,'pin',r.pin,'phase',r.phase,'mode',r.mode,'duration',r.duration_seconds,'rounds',r.round_count,'scoring',r.scoring,'is_host',r.host_id=actor,'players',coalesce((select jsonb_agg(jsonb_build_object('id',id,'nickname',nickname,'avatar',avatar,'team_id',team_id) order by nickname) from chaos_private.players where room_id=r.id),'[]'::jsonb));
+return jsonb_build_object('room_id',r.id,'pin',r.pin,'phase',r.phase,'mode',r.mode,'duration',r.duration_seconds,'rounds',r.round_count,'scoring',r.scoring,'is_host',r.host_id=actor,'can_remove_players',r.host_id=actor and r.phase='lobby' and not exists(select 1 from chaos_private.teams where room_id=r.id),'players',coalesce((select jsonb_agg(jsonb_build_object('id',id,'nickname',nickname,'avatar',avatar,'team_id',team_id) order by nickname) from chaos_private.players where room_id=r.id),'[]'::jsonb));
 end $function$
 ;
 create or replace function public.chaos_game(actor uuid, action text, payload jsonb)
