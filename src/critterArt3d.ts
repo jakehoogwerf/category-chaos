@@ -103,7 +103,7 @@ export function premiumCreature(id:string):ArtRig|null{
   for(let i=0;i<8;i++){const a=i*Math.PI/4;
    const g=joint(i%2?1:-1,'tentacle',[Math.cos(a)*.36,-.43,Math.sin(a)*.28]);g.rotation.y=-a;
    tube(g,skin,[[0,0,0],[.3,-.16,0],[.65,-.4,.02],[.95,-.38,.06],[1.1,-.15,.09]],[.19,.17,.13,.08,.004],32);
-   for(let j=0;j<5;j++){const x=.21+j*.145,y=-.13-.22*Math.sin(j*.42);const cup=mesh(new T.TorusGeometry(.072-j*.008,.022,6,12),ring,g,[x,y-.105,.08]);cup.rotation.x=Math.PI*.4;ell(g,sucker,[x,y-.105,.082],[.05-j*.005,.05-j*.005,.017],true);}
+   const cups=new T.InstancedMesh(new T.TorusGeometry(.072,.022,6,12),ring,5),pads=new T.InstancedMesh(smallSphere,sucker,5),dummy=new T.Object3D();g.add(cups,pads);for(let j=0;j<5;j++){const x=.21+j*.145,y=-.13-.22*Math.sin(j*.42)-.105;dummy.position.set(x,y,.08);dummy.rotation.set(Math.PI*.4,0,0);dummy.scale.setScalar(1-j*.1);dummy.updateMatrix();cups.setMatrixAt(j,dummy.matrix);dummy.position.z=.082;dummy.rotation.set(0,0,0);dummy.scale.set(.05-j*.005,.05-j*.005,.017);dummy.updateMatrix();pads.setMatrixAt(j,dummy.matrix);}cups.instanceMatrix.needsUpdate=true;pads.instanceMatrix.needsUpdate=true;
   }
   const hat=mesh(new T.CylinderGeometry(.36,.48,.19,24),deep,body,[0,.84,0]);hat.rotation.z=-.14;
   const brim=ell(body,deep,[0,.76,0],[.55,.075,.41]);brim.rotation.z=-.14;ell(body,gold,[.04,.89,.31],[.13,.11,.035]);
