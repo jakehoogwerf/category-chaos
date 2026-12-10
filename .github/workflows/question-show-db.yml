@@ -44,3 +44,8 @@ jobs:
           done
       - name: Verify show engine
         run: psql -v ON_ERROR_STOP=1 -f database/tests/question_show_test.sql
+      - name: Verify teacher access after show regression
+        run: |
+          psql -v ON_ERROR_STOP=1 -f database/teacher_password_stage.sql
+          psql -v ON_ERROR_STOP=1 -f database/student_hosting.sql
+          psql -v ON_ERROR_STOP=1 -f database/tests/teacher_password_test.sql

@@ -1,0 +1,1 @@
+-- Superseded: hosting remains public. Apply student_hosting.sql after teacher_password_stage.sql instead.

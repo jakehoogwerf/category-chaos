@@ -24,13 +24,13 @@ try{
  await page.getByRole('textbox',{name:'Find a category pack'}).fill('penguin');assert.equal(await page.locator('.category-pack').count(),2);
  await page.getByRole('textbox',{name:'Find a category pack'}).fill('');
  await page.locator('.category-pack').filter({hasText:'Animals gone wild'}).click();
- const textarea=page.getByRole('textbox',{name:/Categories for this round/});
- assert((await textarea.inputValue()).includes('A job for a penguin'));
- await page.getByRole('combobox',{name:'Categories per shuffle'}).selectOption('7');await page.getByRole('button',{name:/Shuffle categories/}).click();assert.equal((await textarea.inputValue()).split('\n').length,7);
- await page.getByRole('button',{name:'Mixed bag',exact:true}).click();await page.getByRole('combobox',{name:'Categories per shuffle'}).selectOption('12');await page.getByRole('button',{name:/Shuffle categories/}).click();assert.equal(new Set((await textarea.inputValue()).split('\n')).size,12);
+ assert.equal(await page.locator('.category-library textarea').count(),0);const options=page.getByRole('combobox',{name:'Choose the next question'}).locator('option');
+ assert((await options.allTextContents()).includes('A job for a penguin'));
+ await page.getByRole('combobox',{name:'Categories per shuffle'}).selectOption('7');await page.getByRole('button',{name:/Shuffle categories/}).click();assert.equal(await options.count(),7);
+ await page.getByRole('button',{name:'Mixed bag',exact:true}).click();await page.getByRole('combobox',{name:'Categories per shuffle'}).selectOption('12');await page.getByRole('button',{name:/Shuffle categories/}).click();assert.equal(new Set(await options.allTextContents()).size,12);
  await mkdir('art-review',{recursive:true});await page.screenshot({path:'art-review/category-library-desktop.png',fullPage:true});
  await page.setViewportSize({width:390,height:844});assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));await page.screenshot({path:'art-review/category-library-mobile.png',fullPage:true});
- await textarea.fill('An animal\nAn animal\nA food');assert(await page.getByRole('button',{name:/START QUESTION/}).isDisabled());
- await textarea.fill('A job for a penguin\nA ridiculous pizza topping\nA magical object');await page.getByRole('button',{name:/START QUESTION/}).click();await page.getByRole('timer').waitFor();assert.deepEqual(selected,['A job for a penguin']);checks.push('Browser filtering, random selection, custom editing, duplicate validation and round start payload');
+
+ await page.locator('.category-pack').filter({hasText:'Animals gone wild'}).click();await page.getByRole('combobox',{name:'Choose the next question'}).selectOption('A job for a penguin');await page.getByRole('button',{name:/START QUESTION/}).click();await page.getByRole('timer').waitFor();assert.deepEqual(selected,['A job for a penguin']);checks.push('Browser filtering, random selection, read-only student category selection and round start payload');
  assert.deepEqual(errors,[]);
 }finally{await mkdir('art-review',{recursive:true});await writeFile('art-review/category-report.json',JSON.stringify({checks,errors},null,2));await browser.close()}

@@ -29,7 +29,7 @@ if(!assigned.ok)return reply({error:"Cannot assign teams"},400);
 }
 const result=await fetch(url+"/rest/v1/rpc/chaos_game",{method:"POST",headers:{apikey:key,Authorization:"Bearer "+key,"Content-Type":"application/json"},body:JSON.stringify({actor:user.id,action:action==="assign"?"state":action,payload})});
 const data=await result.json();
-if(!result.ok){const allowed=["Room unavailable","Cannot start","Game complete","Invalid categories","Round closed","Invalid answer","Invalid category","Cannot review","Cannot judge","Review incomplete","Cannot advance","Answer changed by teammate","Assign all players to teams","No players","Use question start","Invalid bonus","Invalid highlights"];return reply({error:allowed.includes(data.message)?data.message:"Unable to complete request"},400);}
+if(!result.ok){const allowed=["Room unavailable","Cannot start","Game complete","Invalid categories","Round closed","Invalid answer","Invalid category","Cannot review","Cannot judge","Review incomplete","Cannot advance","Answer changed by teammate","Assign all players to teams","No players","Use question start","Invalid bonus","Invalid highlights","Teacher password required for custom categories"];return reply({error:allowed.includes(data.message)?data.message:"Unable to complete request"},400);}
 return reply(data);
 }catch{return reply({error:"Unable to complete request"},400);}
 });
