@@ -5,6 +5,9 @@ on:
     paths:
       - '.github/workflows/bake-portable-portraits.yml'
   workflow_dispatch:
+concurrency:
+  group: portable-portraits
+  cancel-in-progress: true
 permissions:
   contents: write
 jobs:
@@ -39,6 +42,8 @@ jobs:
           git add public/portraits
           if ! git diff --cached --quiet; then
             git commit -m "Include all eleven baked 3D character portraits in portable builds"
+            git fetch origin portable-portraits
+            git rebase origin/portable-portraits
             git push origin HEAD:portable-portraits
           fi
       - uses: actions/upload-artifact@v4
