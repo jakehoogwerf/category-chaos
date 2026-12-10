@@ -1,6 +1,7 @@
 import {useEffect,useState,useRef} from 'react';
 import {game,type Room,type GameState} from './api';
 import './game.css';
+import {award} from './progression';
 import {LetterWheel,Podium,SoundToggle,cue} from './Show';
 const packs:Record<string,string[]>={Classic:['An animal','A food','A country','A colour','A sport'],School:['Something in a classroom','A book character','A verb','A place','A job'],Wild:['A superpower','Something scary','A silly nickname','Something in space','A fictional creature']};
 export default function Game({room}:{room:Room}){
@@ -12,6 +13,7 @@ async function act(action:string,payload:Record<string,unknown>={}){if(locked.cu
 useEffect(()=>{let stopped=false;let timer:number;async function poll(){if(!locked.current){const seq=++sequence.current;try{const s=await game('state',{room_id:room.room_id});if(!stopped&&seq===sequence.current)apply(s)}catch(e){if(!stopped)setError((e as Error).message)}}if(!stopped)timer=window.setTimeout(poll,4000)}poll();return()=>{stopped=true;clearTimeout(timer)}},[room.room_id]);
 useEffect(()=>{const t=window.setInterval(()=>setNow(Date.now()),250);return()=>clearInterval(t)},[]);
 useEffect(()=>{if(state?.phase==='playing'||state?.phase==='finished')cue();setReveal(0)},[state?.phase,state?.round?.id]);
+useEffect(()=>{if(!room.is_host&&state?.phase==='finished'&&typeof state.personal_points==='number'){award(room.room_id,state.personal_points,state.scores.length>0&&state.personal_points===state.scores[0].points)}},[room.room_id,room.is_host,state?.phase,state?.personal_points]);
 const seconds=Math.max(0,Math.ceil((Date.parse(state?.round?.ends_at||'')-now-offset)/1000)||0);
 async function save(){if(locked.current||!state)return;locked.current=true;setBusy(true);setError('');++sequence.current;try{for(const c of state.categories){if(draft[c.id]===undefined||draft[c.id]===saved.current[c.id])continue;const s=await game('answer',{room_id:room.room_id,category_id:c.id,answer:draft[c.id],revision:revisions.current[c.id]||0});saved.current[c.id]=draft[c.id];apply(s)}}catch(e){setError((e as Error).message)}finally{locked.current=false;setBusy(false)}}
 useEffect(()=>{if(room.is_host||state?.phase!=='playing'||seconds<=0||busy)return;if(!Object.keys(draft).some(k=>draft[k]!==saved.current[k]))return;const t=window.setTimeout(()=>{void save()},650);return()=>clearTimeout(t)},[draft,state?.phase,busy,room.is_host,seconds===0]);
