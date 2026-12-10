@@ -6,7 +6,7 @@ const Companion=lazy(()=>import('./Companion'));
 const ranks=['Common','Uncommon','Rare','Epic','Legendary','Mythic'] as const;
 const motifs:Record<string,string>={Common:'●',Uncommon:'✦',Rare:'◆',Epic:'✧',Legendary:'♛',Mythic:'✺'};
 const lore:Record<string,[string,string]>={blob:['Bouncy buddy','A tiny champion with a big heart.'],mush:['Forest groove','A woodland wanderer who never misses a beat.'],bat:['Midnight flight','A playful creature of the twilight.'],robot:['Circuit shuffle','Powered by imagination and questionable dance moves.'],kraken:['Eight-arm shuffle','Captain of the chaos seas.'],shark:['Fin flip','An ocean explorer with a legendary appetite.'],golem:['Volcanic stomp','Forged in the heart of a restless volcano.'],phoenix:['Firebird flight','A brilliant guardian of the golden flame.'],lion:['Royal bounce','The radiant ruler of the sunlit kingdom.'],void:['Orbital drift','A curious traveller from beyond the stars.'],dragon:['Eclipse flight','A celestial dragon that dances between worlds.']};
-function Portrait({id,url}:{id:string;url?:string}){return url?<img className="critter-portrait" src={url} alt="" draggable={false}/>:<div className="portrait-fallback"><CritterArt id={id}/></div>}
+function Portrait({id,url}:{id:string;url?:string}){const [failed,setFailed]=useState<string>();return url&&failed!==url?<img className="critter-portrait" src={url} alt="" draggable={false} onError={()=>setFailed(url)}/>:<div className="portrait-fallback"><CritterArt id={id}/></div>}
 export default function Shop(){
  const [p,setP]=useState(profile),[open,setOpen]=useState(false),[selected,setSelected]=useState(()=>profile().equipped),[ownership,setOwnership]=useState('All'),[rarity,setRarity]=useState('All rarities'),[sort,setSort]=useState('rarity'),[query,setQuery]=useState(''),[notice,setNotice]=useState(''),[pending,setPending]=useState(false),[portraits,setPortraits]=useState<Record<string,string>>({}),[artStatus,setArtStatus]=useState(''),[unlocked,setUnlocked]=useState(''),[live,setLive]=useState(false);
  const openBtn=useRef<HTMLButtonElement>(null);
@@ -20,9 +20,9 @@ export default function Shop(){
  const visible=useMemo(()=>critters.filter(c=>(ownership==='All'||(ownership==='Owned'?p.owned.includes(c.id):!p.owned.includes(c.id)))&&(rarity==='All rarities'||c.rarity===rarity)&&c.name.toLowerCase().includes(query.toLowerCase().trim())).sort((a,b)=>sort==='price'?a.price-b.price:sort==='name'?a.name.localeCompare(b.name):ranks.indexOf(a.rarity)-ranks.indexOf(b.rarity)||a.price-b.price),[ownership,rarity,sort,query,p.owned]);
  const c=critters.find(x=>x.id===selected)||critters[0],owned=p.owned.includes(c.id),equipped=p.equipped===c.id,remaining=Math.max(0,c.price-p.coins);
  function choose(){if(pending)return;const next=profile();setPending(true);try{
-  if(!next.owned.includes(c.id)){if(next.coins<c.price){setNotice('You need '+(c.price-next.coins)+' more coins.');return}next.coins-=c.price;next.owned.push(c.id);setUnlocked(c.id);setNotice(c.name+' unlocked and equipped!')}
+  if(!next.owned.includes(c.id)){if(next.coins<c.price){setNotice('You need '+(c.price-next.coins)+' more coins.');return}next.coins-=c.price;next.owned.push(c.id);setNotice(c.name+' unlocked and equipped!')}
   else setNotice(c.name+' equipped!');
-  next.equipped=c.id;store(next);
+  next.equipped=c.id;store(next);if(!owned)setUnlocked(c.id);
  }catch{setNotice('Your changes could not be saved. Please check browser storage.')}finally{setPending(false)}}
  function select(id:string){setSelected(id);setLive(false);setNotice('');setUnlocked('');if(window.matchMedia('(max-width:600px)').matches)requestAnimationFrame(()=>document.querySelector('.critter-preview')?.scrollIntoView({block:'start',behavior:'auto'}))}
  return <section className="shop" aria-label="Chaos Critters">
