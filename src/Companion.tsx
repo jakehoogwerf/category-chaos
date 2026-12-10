@@ -1,0 +1,48 @@
+import {useEffect,useRef,useState} from 'react';
+import * as T from 'three';
+import {profile} from './progression';
+import {CritterArt,critters} from './critters';
+import './companion.css';
+type Part={node:T.Group;side:number;kind:string};
+function creature(id:string){
+ const root=new T.Group(),body=new T.Group(),parts:Part[]=[];root.add(body);
+ const colors:Record<string,number>={blob:0x91e844,mush:0xe85d8c,bat:0x8264df,robot:0x36cbd0,kraken:0x9153df,phoenix:0xff8b26,void:0x35206c};
+ const color=colors[id]||colors.blob;
+ const mat=(c:number,metal=0,glow=0)=>new T.MeshStandardMaterial({color:c,roughness:.36,metalness:metal,emissive:c,emissiveIntensity:glow});
+ const skin=mat(color,id==='robot'?.55:0,id==='void'?.22:0),cream=mat(0xffe9c1),dark=mat(0x18112b),white=mat(0xffffff),gold=mat(0xffd36a,.35,.12);
+ function mesh(g:T.BufferGeometry,m:T.Material,parent:T.Object3D,x=0,y=0,z=0){const o=new T.Mesh(g,m);o.position.set(x,y,z);parent.add(o);return o}
+ function ball(parent:T.Object3D,m:T.Material,x:number,y:number,z:number,a:number,b=a,c=a){const o=mesh(new T.SphereGeometry(1,24,16),m,parent,x,y,z);o.scale.set(a,b,c);return o}
+ function limb(side:number,kind:string,x:number,y:number,z:number){const g=new T.Group();g.position.set(x,y,z);body.add(g);parts.push({node:g,side,kind});return g}
+ const robot=id==='robot',bird=id==='phoenix',bat=id==='bat',oct=id==='kraken',cosmic=id==='void',mush=id==='mush';
+ if(robot){mesh(new T.BoxGeometry(1.35,1.35,.95),skin,body,0,.05,0);mesh(new T.BoxGeometry(1.5,.77,.95),mat(0x203c60,.3),body,0,.5,.1);mesh(new T.CylinderGeometry(.045,.045,.45,12),gold,body,0,.95,0);ball(body,gold,0,1.2,0,.13)}
+ else {ball(body,skin,0,0,0,.83,bird?.9:.78,.62);ball(body,cosmic?mat(0x7555e8,0,.3):cream,0,-.22,.46,.49,.43,.18)}
+ if(mush){ball(body,cream,0,.25,0,.55,.65,.5);ball(body,skin,0,.8,0,1.05,.43,.85);for(let i=0;i<6;i++){const a=i*Math.PI/3;ball(body,cream,Math.cos(a)*.66,.99,Math.sin(a)*.48,.14,.055,.13)}}
+ for(const side of [-1,1]){
+ const x=side*.32,y=mush?.25:.28,z=robot?.59:.55;
+ ball(body,white,x,y,z,.23,.28,.13);ball(body,dark,x+side*.025,y,z+.12,.105,.15,.06);ball(body,white,x-.035,y+.07,z+.17,.04);
+ if(!oct){const leg=limb(side,'leg',side*.38,-.62,0);ball(leg,skin,0,-.18,.12,.23,.29,.25);ball(leg,robot?gold:skin,0,-.37,.23,.29,.14,.33)}
+ const arm=limb(side,'arm',side*.73,.05,0);
+ if(bird||bat){for(let j=0;j<5;j++){const feather=ball(arm,bird?(j%2?gold:skin):skin,side*(.27+j*.12),.08-j*.10,-.04,.48,.13,.16);feather.rotation.z=side*(.5-j*.13)}}
+ else if(!oct){ball(arm,skin,side*.22,-.17,0,.19,.36,.19);ball(arm,robot?gold:skin,side*.35,-.38,.04,.22)}
+ if(bat){const ear=mesh(new T.ConeGeometry(.27,.65,24),skin,body,side*.53,.91,0);ear.rotation.z=-side*.25}
+ if(bird){const crest=mesh(new T.ConeGeometry(.15,.6,20),gold,body,side*.17,.98,-.05);crest.rotation.z=-side*.3}
+ }
+ if(bird)mesh(new T.ConeGeometry(.18,.32,24),gold,body,0,.02,.75).rotation.x=Math.PI/2;
+ else ball(body,dark,0,-.13,.65,.17,.075,.055);
+ if(oct){for(let i=0;i<8;i++){const a=i*Math.PI/4,g=limb(i%2?1:-1,'tentacle',Math.cos(a)*.52,-.48,Math.sin(a)*.38);g.rotation.y=-a;for(let j=0;j<4;j++){ball(g,skin,.16+j*.17,-.10-j*.07,0,.19-j*.025);ball(g,cream,.16+j*.17,-.19-j*.07,.12,.075-j*.008)}}}
+ if(cosmic){const ring=mesh(new T.TorusGeometry(1.15,.045,12,64),gold,root,0,.15,0);ring.rotation.x=1.1;parts.push({node:ring as unknown as T.Group,side:1,kind:'orbit'});for(let i=0;i<3;i++){const g=limb(1,'planet',0,0,0);g.rotation.y=i*2.1;ball(g,mat([0xffaaff,0x64eaff,0xffd46b][i],.1,.35),1.23,.35,0,.13)}}
+ return {root,body,parts};
+}
+export default function Companion({urgent=false}:{urgent?:boolean}){
+ const mount=useRef<HTMLDivElement>(null),speed=useRef(urgent),[id]=useState(()=>profile().equipped),[enabled,setEnabled]=useState(()=>localStorage.getItem('chaos-3d')!=='off'&&!matchMedia('(prefers-reduced-motion: reduce)').matches),[failed,setFailed]=useState(false);
+ useEffect(()=>{speed.current=urgent},[urgent]);
+ useEffect(()=>{if(!enabled||!mount.current)return;const el=mount.current;let renderer:T.WebGLRenderer;try{renderer=new T.WebGLRenderer({alpha:true,antialias:true,powerPreference:'low-power'})}catch{setFailed(true);return}
+ const scene=new T.Scene(),camera=new T.PerspectiveCamera(36,1,.1,50);camera.position.set(0,1.1,5.6);camera.lookAt(0,.12,0);renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.outputColorSpace=T.SRGBColorSpace;renderer.setClearColor(0,0);el.appendChild(renderer.domElement);
+ scene.add(new T.HemisphereLight(0xffffff,0x5b388a,2.2));const key=new T.DirectionalLight(0xffe5c7,3);key.position.set(3,5,4);scene.add(key);const rim=new T.DirectionalLight(0x9f7cff,2);rim.position.set(-3,2,-3);scene.add(rim);
+ const {root,body,parts}=creature(id);scene.add(root);const floor=new T.Mesh(new T.CircleGeometry(1.2,48),new T.MeshBasicMaterial({color:0x9b72e8,transparent:true,opacity:.22}));floor.rotation.x=-Math.PI/2;floor.position.y=-1.15;scene.add(floor);
+ const resize=()=>{const w=el.clientWidth||200,h=el.clientHeight||220;renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix()};const observer=new ResizeObserver(resize);observer.observe(el);resize();
+ let frame=0,last=0,phase=0;function animate(t:number){frame=requestAnimationFrame(animate);if(document.hidden||t-last<32)return;const dt=Math.min(.07,(t-last)/1000);last=t;phase+=dt*(speed.current?7:3.5);const wave=Math.sin(phase);root.position.y=.09+.14*Math.abs(wave);root.rotation.y=.25*Math.sin(phase*.55);body.rotation.z=.12*wave;body.scale.y=1+.045*Math.cos(phase*2);for(const p of parts){if(p.kind==='orbit')p.node.rotation.z=phase*.35;else if(p.kind==='planet')p.node.rotation.y+=dt;else if(p.kind==='arm')p.node.rotation.z=p.side*(.3+.65*Math.sin(phase+p.side));else if(p.kind==='leg')p.node.rotation.x=.4*Math.sin(phase+p.side);else p.node.rotation.z=.25*Math.sin(phase+p.side)}renderer.render(scene,camera)}frame=requestAnimationFrame(animate);
+ return()=>{cancelAnimationFrame(frame);observer.disconnect();scene.traverse(o=>{if(o instanceof T.Mesh){o.geometry.dispose();const m=Array.isArray(o.material)?o.material:[o.material];m.forEach(x=>x.dispose())}});renderer.dispose();renderer.domElement.remove()};
+ },[enabled,id]);
+ const info=critters.find(c=>c.id===id);return <aside className="companion"><div className="companion-stage" ref={mount}>{(!enabled||failed)&&<CritterArt id={id}/>}</div><strong>{info?.name||'Bloop'}</strong><small>{urgent?'Final seconds!':'Your dancing companion'}</small><button className="secondary" aria-pressed={enabled&&!failed} onClick={()=>{const next=!enabled;setEnabled(next);localStorage.setItem('chaos-3d',next?'on':'off')}}>{enabled&&!failed?'Pause 3D':'Enable 3D'}</button></aside>
+}
