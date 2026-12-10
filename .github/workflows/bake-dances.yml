@@ -1,4 +1,4 @@
-name: Bake signature dance show
+name: Bake and review signature dance show
 on:
   push:
     branches: [dance-showmanship]
