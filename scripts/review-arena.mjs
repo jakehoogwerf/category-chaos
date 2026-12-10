@@ -23,7 +23,7 @@ try{
   else if(phase==='reveal')await page.locator('.arena-reveal').waitFor();
   else if(phase==='finished')await page.locator('.arena-podium').waitFor();
   else if(phase==='leaderboard')await page.getByRole('heading',{name:'Leaderboard',exact:true}).waitFor();
-  else if(phase==='lobby'&&!display&&host)await page.getByText('Set up the first round').waitFor();
+  else if(phase==='lobby'&&!display&&host)await page.getByText('Set up the first question').waitFor();
   else if(phase==='lobby')await page.locator('.arena-lobby').waitFor();
   else if(phase==='playing')await page.getByRole('timer').waitFor();
   await page.waitForTimeout(1500);await page.screenshot({path:out+'/'+name+'.png',fullPage:true});assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),name+' has horizontal overflow');report.push({name,errors,width:await page.evaluate(()=>document.documentElement.scrollWidth)});assert.deepEqual(errors,[]);await page.close();
