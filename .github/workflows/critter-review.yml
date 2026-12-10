@@ -1,4 +1,4 @@
-name: Critter visual review
+name: Current game screen review
 on:
   pull_request:
   workflow_dispatch:
@@ -20,11 +20,9 @@ jobs:
       - run: |
           npx vite preview --host 127.0.0.1 --port 4173 > /tmp/chaos-preview.log 2>&1 &
           for i in {1..30}; do curl -fsS http://127.0.0.1:4173/ >/dev/null && break; sleep 1; done
-          node scripts/bake-portraits.mjs
-          node scripts/review-menu.mjs
-          node scripts/review-critters.mjs
+          node scripts/review-current-game.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: critter-visual-review
+          name: current-game-screens
           path: art-review/
