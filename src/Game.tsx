@@ -1,9 +1,10 @@
 import {useEffect,useState,useRef,lazy,Suspense} from 'react';
-import {game,type Room,type GameState} from './api';
+import {game,lobby,type Room,type GameState} from './api';
 import {award,profile,gameCoins} from './progression';
 import {recordGame} from './teacher';
 import CategoryLibrary from './CategoryLibrary';
 import {ShowReview,AnswerShow} from './QuestionShow';
+import {HostProgress,LobbyModeration} from './HostControls';
 import {categoryPacks,allCategories} from './categoryPacks';
 import {SoundToggle,MusicToggle,cue} from './Show';
 import {LobbyPanel,RoundHeader,Waiting,Reveal,Rankings,Portrait} from './ArenaViews';
@@ -12,9 +13,10 @@ const Companion=lazy(()=>import('./Companion'));
 type Sheet=Record<string,string>;
 type Conflict={local:string;remote:string};
 const icons=['✦','●','◆','▲','✧','■'];
-export default function Game({room,onLeave,teacherToken,initialCategories}:{room:Room;onLeave:()=>void;teacherToken?:string;initialCategories?:string[]}){
+export default function Game({room,onLeave,teacherToken,initialCategories,onRoomUpdate}:{room:Room;onLeave:()=>void;teacherToken?:string;initialCategories?:string[];onRoomUpdate?:(room:Room)=>void}){
  const [state,setState]=useState<GameState|null>(null),[error,setError]=useState(''),[busy,setBusy]=useState(false),[categories,setCategories]=useState((initialCategories?.length?initialCategories.slice(0,12):categoryPacks[0].categories.slice(0,5)).join('\n')),[draft,setDraft]=useState<Sheet>({}),[now,setNow]=useState(Date.now()),[offset,setOffset]=useState(0),[teamCount,setTeamCount]=useState(2),[reveal,setReveal]=useState(1),[reaction,setReaction]=useState<'dance'|'saved'|'thinking'|'celebrate'>('dance'),[conflicts,setConflicts]=useState<Record<string,Conflict>>({}),[ack,setAck]=useState<Sheet>({}),[retry,setRetry]=useState(0),[saving,setSaving]=useState(false),[leave,setLeave]=useState(false),[invalid,setInvalid]=useState<Sheet>({}),[previousCategories,setPreviousCategories]=useState<string[]>([]),[questionOverride,setQuestionOverride]=useState('');
  const draftRef=useRef<Sheet>({}),saved=useRef<Sheet>({}),revision=useRef<Record<string,number>>({}),conflictRef=useRef<Record<string,Conflict>>({}),roundId=useRef(''),locked=useRef(false),sequence=useRef(0),current=useRef<GameState|null>(null),clockOffset=useRef(0),active=useRef(true),invalidRef=useRef<Sheet>({});
+ async function removePlayer(id:string){if(locked.current||!room.is_host)return;locked.current=true;setBusy(true);setError('');try{const r=await lobby('remove_player',{room_id:room.room_id,player_id:id});if(active.current)onRoomUpdate?.(r)}catch(e){if(active.current)setError((e as Error).message)}finally{locked.current=false;if(active.current)setBusy(false)}}
  function updateDraft(next:Sheet){draftRef.current=next;setDraft(next)}
  function updateConflicts(next:Record<string,Conflict>){conflictRef.current=next;setConflicts(next)}
  function apply(s:GameState,own?:{id:string;value:string}){
@@ -62,9 +64,9 @@ export default function Game({room,onLeave,teacherToken,initialCategories}:{room
  {leave&&<div className="arena-confirm" role="alert"><strong>Leave this game?</strong><p>You can rejoin with the same PIN and browser session if the room is still available.</p><button className="arena-secondary" onClick={()=>setLeave(false)}>Stay</button><button onClick={onLeave}>Return home</button></div>}
  {error&&<div className="arena-error" role="alert">{error}<button className="arena-secondary" onClick={()=>setError('')}>Dismiss</button></div>}
  {!state?<Waiting title="Connecting to the game…" detail="Getting the latest round from your host."/>:<>
- {phase==='lobby'&&<LobbyPanel room={room}/>}
+ {phase==='lobby'&&<><LobbyPanel room={room}/>{host&&room.can_remove_players&&<LobbyModeration room={room} busy={busy} onRemove={removePlayer}/>}</>}
  {phase==='playing'&&<><RoundHeader room={room} state={state} seconds={seconds}/>
- {host?<><Waiting title={seconds>0?'Players are answering':'Time to check answers'} detail={seconds>0?'Keep the classroom display visible. Answers remain private until the reveal.':'Review uncertain answers before revealing scores.'}/><button className="arena-primary" disabled={busy||seconds>0} onClick={()=>act('review')}>REVIEW ANSWERS →</button></>:<>
+ {host?<HostProgress key={state.round?.id} room={room} state={state} seconds={seconds} busy={busy} onReview={()=>act('review')} onClose={()=>act('close_question',{round_id:state.round?.id})}/>:<>
  <div className="arena-play-grid"><section className="arena-sheet"><div className="arena-heading-row"><h2>{state.show_mode?'Your question':room.mode==='team'?'Team answers':'Your answers'}</h2><span>{state.show_mode?(filled?'ANSWER ENTERED':'ONE ANSWER'):`${filled} / ${state.categories.length} ANSWERED`}</span></div><div className="sheet-progress" role="progressbar" aria-label="Categories answered" aria-valuemin={0} aria-valuemax={state.categories.length} aria-valuenow={filled}><i style={{width:filled/Math.max(1,state.categories.length)*100+'%'}}/></div>
  <div className="answer-grid">{state.categories.map((c,i)=>{const v=draft[c.id]||'',changed=v!==(ack[c.id]||''),cx=conflicts[c.id];return <div key={c.id} className={'answer-card'+(v.trim()?' filled':'')+(cx||invalid[c.id]!==undefined?' conflicting':'')}><label><span className="answer-label"><span className="category-symbol" aria-hidden="true">{icons[i%icons.length]}</span><span>{c.label}</span><small>{String(i+1).padStart(2,'0')}</small></span><input aria-label={c.label} autoComplete="off" maxLength={120} disabled={seconds===0} placeholder={'Starts with '+state.round?.letter+'…'} value={v} onChange={e=>edit(c.id,e.target.value)}/></label><div className="field-status">{invalid[c.id]!==undefined?'Check this answer — not saved':cx?'Teammate changed this answer':changed?(seconds===0?'Not confirmed saved':'Unsaved changes'):v.trim()?'✓ Saved':'Not answered'}</div>{cx&&<div className="conflict-box"><p>Teammate: <strong>{cx.remote||'(blank)'}</strong></p><button disabled={seconds===0} onClick={()=>resolve(c.id,false)}>Use teammate answer</button><button disabled={seconds===0} onClick={()=>resolve(c.id,true)}>Keep mine</button></div>}</div>})}</div></section>
  <aside className="arena-companion"><span className="arena-kicker">YOUR COMPANION</span><Suspense fallback={<Portrait id={profile().equipped}/>}><Companion controlsLocked={!host} urgent={seconds<=10} reaction={seconds===0?'celebrate':saving?'thinking':reaction}/></Suspense><div className="companion-count"><strong>{state.show_mode?(filled?'Nice work!':'Think creatively!'):`${filled} / ${state.categories.length}`}</strong><span>{state.show_mode?'Try to find a unique answer.':'categories answered'}</span></div></aside></div>
