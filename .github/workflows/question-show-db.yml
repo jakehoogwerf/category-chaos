@@ -49,3 +49,7 @@ jobs:
           psql -v ON_ERROR_STOP=1 -f database/teacher_password_stage.sql
           psql -v ON_ERROR_STOP=1 -f database/student_hosting.sql
           psql -v ON_ERROR_STOP=1 -f database/tests/teacher_password_test.sql
+      - name: Verify 3.0 classroom controls
+        run: |
+          psql -v ON_ERROR_STOP=1 -f database/chaos_3_0.sql
+          psql -v ON_ERROR_STOP=1 -f database/tests/chaos_3_0_test.sql
