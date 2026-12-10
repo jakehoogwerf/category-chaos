@@ -18,10 +18,10 @@ function sweep(points:XYZ[],radii:number[],segments=28,radial=10){
  g.computeVertexNormals();g.computeBoundingSphere();return g;
 }
 export function premiumCreature(id:string):ArtRig|null{
- if(!['blob','robot','phoenix','dragon','void','mush','bat','kraken','shark','golem','lion'].includes(id))return null;
+ if(!['blob','robot','phoenix','dragon','void','mush','bat','kraken','shark','golem','lion','duck','ghost','cactus'].includes(id))return null;
  const root=new T.Group(),body=new T.Group(),parts:ArtPart[]=[],eyes:T.Group[]=[],particles:T.Mesh[]=[];
  root.add(body);
- const palette:Record<string,[number,number,number]>={blob:[0x83db45,0xd9ff9f,0x25834b],robot:[0x247aab,0xa5e7ed,0x28374f],phoenix:[0xda3b24,0xffdb6c,0x8a222d],dragon:[0x30234f,0x9c75d9,0x17172f],void:[0x191435,0x9269ff,0x4df6e8],mush:[0xc95a68,0xf6e6cb,0x873942],bat:[0x7760b9,0xb7a2ed,0x44326e],kraken:[0x9a50c4,0xf5b0dc,0x4c285f],shark:[0x538eb6,0xc9e5e6,0x244b70],golem:[0x504652,0xffa450,0x29242c],lion:[0xd78c30,0xffdb76,0x7d471d]};
+ const palette:Record<string,[number,number,number]>={blob:[0x83db45,0xd9ff9f,0x25834b],robot:[0x247aab,0xa5e7ed,0x28374f],phoenix:[0xda3b24,0xffdb6c,0x8a222d],dragon:[0x30234f,0x9c75d9,0x17172f],void:[0x191435,0x9269ff,0x4df6e8],mush:[0xc95a68,0xf6e6cb,0x873942],bat:[0x7760b9,0xb7a2ed,0x44326e],kraken:[0x9a50c4,0xf5b0dc,0x4c285f],shark:[0x538eb6,0xc9e5e6,0x244b70],golem:[0x504652,0xffa450,0x29242c],lion:[0xd78c30,0xffdb76,0x7d471d],duck:[0xf3cb47,0xffed9f,0xa56222],ghost:[0xa5d9ef,0xe3f9ff,0x5a81b5],cactus:[0x359d6a,0xa0f4a9,0x24604d]};
  const [primary,accent,shadow]=palette[id];
  const m=(color:number,roughness=.48,metalness=0,glow=0)=>new T.MeshStandardMaterial({color,roughness,metalness,emissive:color,emissiveIntensity:glow});
  const skin=m(primary),trim=m(accent,.37,.12),deep=m(shadow,.56),white=m(0xfff6df,.27),black=m(0x151225,.3),gold=m(0xe8a52a,.31,.55),light=m(id==='phoenix'?0xffcc57:0x73eaff,.3,.1,.8);
@@ -52,6 +52,32 @@ export function premiumCreature(id:string):ArtRig|null{
   for(let i=0;i<3;i++)ell(body,[light,m(0xffba57,.4,0,.5),m(0x90ff80,.4,0,.5)][i],[-.2+i*.2,-.27,.57],[.067,.067,.038],true);
   for(const side of [-1,1]){const arm=joint(side,'arm',[side*.69,-.02,0]);ell(arm,gold,[0,0,0],[.17,.17,.17]);tube(arm,metal,[[0,0,0],[side*.19,-.17,0],[side*.27,-.33,.07]],[.11,.15,.13]);mesh(new RoundedBoxGeometry(.33,.29,.34,3,.08),trim,arm,[side*.27,-.38,.07]);ell(body,deep,[side*.74,.44,0],[.11,.23,.23]);ell(body,trim,[side*.81,.44,0],[.08,.13,.13]);}
   feet();tube(body,gold,[[0,.8,0],[.04,1,0],[.18,1.13,0]],[.055,.047,.03]);ell(body,light,[.18,1.15,0],[.105,.105,.105]);
+ }else if(id==='duck'){
+  const bill=m(0xf49838,.38),feather=m(0xffedac,.5);
+  ell(body,skin,[0,-.33,0],[.68,.58,.65]);ell(body,feather,[0,-.36,.40],[.47,.4,.28]);ell(body,skin,[0,.43,.16],[.56,.54,.48]);
+  face(.48,.55,.25,.76);ell(body,bill,[0,.16,.66],[.32,.135,.33]);tube(body,deep,[[-.22,.13,.78],[0,.10,.94],[.22,.13,.78]],[.012,.018,.012],12);
+  for(const side of [-1,1]){const wing=joint(side,'arm',[side*.53,-.2,0]);ell(wing,trim,[side*.12,-.04,-.03],[.25,.36,.46]);for(let j=0;j<3;j++)ell(wing,feather,[side*.2,-.14-j*.10,.05-j*.10],[.13,.13,.23],true);const leg=joint(side,'leg',[side*.29,-.73,.08]);ell(leg,bill,[0,-.12,.17],[.25,.11,.32]);}
+  const tail=joint(1,'tail',[0,-.16,-.51]);for(let i=-1;i<=1;i++)ell(tail,trim,[i*.15,.17,-.24],[.17,.3,.26]);
+  // A tiny top hat and bow tie give Sir Quacksalot a recognizable silhouette.
+  const hat=m(0x31233d,.36);mesh(new T.CylinderGeometry(.27,.27,.055,24),hat,body,[.17,.95,.05]);mesh(new T.CylinderGeometry(.17,.2,.29,24),hat,body,[.17,1.11,.05]);mesh(new T.CylinderGeometry(.185,.19,.065,24),gold,body,[.17,1.02,.05]);
+  for(const side of [-1,1]){const bow=mesh(new T.ConeGeometry(.14,.2,12),m(0xb52f64),body,[side*.1,-.15,.59]);bow.rotation.z=side*Math.PI/2}
+  ell(body,gold,[0,-.15,.63],[.07,.07,.045],true);
+ }else if(id==='ghost'){
+  const sheet=new T.MeshPhysicalMaterial({color:primary,roughness:.33,clearcoat:.25,emissive:0x4179b0,emissiveIntensity:.18});
+  profile(body,sheet,[[0,-.56],[.52,-.66],[.73,-.55],[.77,-.14],[.65,.39],[.46,.66],[.23,.82],[0,.87]],[1,1,.86]);
+  for(let i=0;i<8;i++){const a=i*Math.PI/4;const hem=joint(i%2?1:-1,'tentacle',[Math.cos(a)*.55,-.48,Math.sin(a)*.46]);ell(hem,sheet,[0,-.09,0],[.25,.23,.24]);}
+  face(.21,.55,.29,.9);smile(-.19,.63);
+  for(const side of [-1,1]){const arm=joint(side,'arm',[side*.59,-.02,0]);tube(arm,sheet,[[0,0,0],[side*.24,.1,0],[side*.38,.24,.09]],[.18,.14,.045]);ell(body,m(0xf59bc8),[side*.48,-.07,.51],[.085,.04,.022],true);}
+  const curl=joint(1,'tail',[0,.74,-.02]);tube(curl,sheet,[[0,0,0],[.05,.21,0],[.24,.32,-.04],[.38,.22,-.08]],[.18,.13,.08,.005]);sparks(8);
+ }else if(id==='cactus'){
+  const clay=m(0xd77c55,.7),soil=m(0x5d3b32,.86),flower=m(0xf372b0,.4),green=m(primary,.5);
+  profile(body,clay,[[0,-.82],[.43,-.82],[.53,-.7],[.65,-.28],[.7,-.23],[.7,-.12],[.55,-.11],[.52,-.23],[0,-.23]],[1,1,1]);
+  ell(body,soil,[0,-.17,0],[.55,.09,.55]);profile(body,green,[[0,-.17],[.4,-.16],[.48,.08],[.48,.63],[.35,.91],[.16,1.02],[0,1.03]],[1,1,.9]);
+  for(let i=0;i<8;i++){const a=i*Math.PI/4;tube(body,trim,[[Math.cos(a)*.42,-.06,Math.sin(a)*.38],[Math.cos(a)*.48,.38,Math.sin(a)*.43],[Math.cos(a)*.3,.89,Math.sin(a)*.28]],[.025,.036,.01],12)}
+  face(.45,.42,.23,.72);smile(.12,.49);
+  for(const side of [-1,1]){const arm=joint(side,'arm',[side*.4,.20,0]);tube(arm,green,[[0,0,0],[side*.31,.04,0],[side*.42,.28,0],[side*.4,.54,0]],[.16,.19,.17,.035]);}
+  for(let i=0;i<6;i++){const a=i*Math.PI/3;const petal=ell(body,flower,[.24+Math.cos(a)*.15,1.03+Math.sin(a)*.15,.10],[.105,.14,.07],true);petal.rotation.z=-a;}ell(body,gold,[.24,1.03,.17],[.09,.09,.06],true);
+  for(const side of [-1,1]){const leg=joint(side,'leg',[side*.26,-.78,0]);ell(leg,clay,[0,-.09,.12],[.23,.12,.25]);}
  }else if(id==='phoenix'){
   profile(body,skin,[[0,-.69],[.28,-.65],[.49,-.46],[.54,-.12],[.43,.24],[.32,.56],[.25,.74],[0,.86]],[1,1,.85]);
   ell(body,trim,[0,-.18,.38],[.35,.47,.19]);ell(body,skin,[0,.54,.04],[.51,.46,.43]);face(.59,.4,.23,.78);
